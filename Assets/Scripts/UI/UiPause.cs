@@ -4,18 +4,27 @@ using UnityEngine.UI;
 
 public class UiPause : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private Button _btnPause;
     [SerializeField] private GameObject _panelPause;
+    [SerializeField] private GameObject _panelSettings;
     [SerializeField] private Button _btnContinue;
+    [SerializeField] private Button _btnSettings;
+    [SerializeField] private Button _btnSettingsBack;
     [SerializeField] private Button _btnMainMenu;
     [SerializeField] private Button _btnExit;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioClip _pauseOnSound;
+    [SerializeField] private AudioClip _pauseOffSound;
     private void Start()
     {
         _panelPause.SetActive(false);
 
         _btnPause.onClick.AddListener(PausePressed);
         _btnContinue.onClick.AddListener(ContinuePressed);
+        _btnSettings.onClick.AddListener(SettingsPressed);
+        _btnSettingsBack.onClick.AddListener(SettingsBackPressed);
         _btnMainMenu.onClick.AddListener(MainMenuPressed);
         _btnExit.onClick.AddListener(ExitPressed);
     }
@@ -24,6 +33,8 @@ public class UiPause : MonoBehaviour
     {
         _btnPause.onClick.RemoveAllListeners();
         _btnContinue.onClick.RemoveAllListeners();
+        _btnSettings.onClick.RemoveAllListeners();
+        _btnSettingsBack.onClick.RemoveAllListeners();
         _btnMainMenu.onClick.RemoveAllListeners();
         _btnExit.onClick.RemoveAllListeners();
     }
@@ -32,14 +43,25 @@ public class UiPause : MonoBehaviour
     {
         _panelPause.SetActive(true);
         RunManager.Instance.PauseManager.ChangePause();
+        AudioEvents.RaisePlaySFX(_pauseOnSound);
     }
 
     private void ContinuePressed()
     {
         _panelPause.SetActive(false);
         RunManager.Instance.PauseManager.ChangePause();
+        AudioEvents.RaisePlaySFX(_pauseOffSound);
     }
-
+    private void SettingsPressed()
+    {
+        _panelSettings.SetActive(true);
+        _panelPause.SetActive(false);
+    }
+    private void SettingsBackPressed()
+    {
+        _panelSettings.SetActive(false);
+        _panelPause.SetActive(true);
+    }
     private void MainMenuPressed() => SceneManager.LoadScene("MainMenu");
 
     private void ExitPressed() => Application.Quit();

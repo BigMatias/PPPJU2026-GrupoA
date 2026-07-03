@@ -13,6 +13,14 @@ public class EnvidoManager : MonoBehaviour
     [SerializeField] private PlayerActions _playerActions;
     [SerializeField] private EnemyAI _enemyAI;
     
+    [Header("Envido Sounds")]
+    [SerializeField] private AudioClip _envidoSound;
+    [SerializeField] private AudioClip _realEnvidoSound;
+    [SerializeField] private AudioClip _faltaEnvidoSound;
+    [SerializeField] private AudioClip _acceptSound;
+    [SerializeField] private AudioClip _denySound;
+    [SerializeField] private AudioClip _envidoWinSound;
+    [SerializeField] private AudioClip _envidoLoseSound;
     public event Action OnEnvidoResolved;    
     public EnvidoState EnvidoState { get; private set; } = EnvidoState.None;
     public bool EnvidoResolved { get; private set; } = false;
@@ -64,6 +72,7 @@ public class EnvidoManager : MonoBehaviour
             return;
 
         _uiConsole.Write(GetMessage(EnvidoState, type), ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_envidoSound);
         EnvidoState = type;
         _gm.SetCurrentCall(CallType.Envido, CallOwner.Player);
         _gm.WaitEnemyResponse();
@@ -73,6 +82,7 @@ public class EnvidoManager : MonoBehaviour
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Player);
         AcceptEnvido();
+        AudioEvents.RaisePlaySFX(_acceptSound);
         _gm.ResolveCallEnd();
     }
 
@@ -80,6 +90,7 @@ public class EnvidoManager : MonoBehaviour
     {
         _uiConsole.Write("No quiero", ConsoleOwner.Player);
         DenyEnvido();
+        AudioEvents.RaisePlaySFX(_denySound);
         _gm.ResolveCallEnd();
     }
 
@@ -91,6 +102,7 @@ public class EnvidoManager : MonoBehaviour
 
         _gm.SetStateBeforeCall(GameState.EnemyTurn);
         _uiConsole.Write(GetMessage(EnvidoState, type), ConsoleOwner.Enemy);
+        AudioEvents.RaisePlaySFX(_envidoSound);
         EnvidoState = type;
         _gm.SetCurrentCall(CallType.Envido, CallOwner.Enemy);
         _gm.CancelEnemyTurn();
@@ -102,6 +114,7 @@ public class EnvidoManager : MonoBehaviour
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Enemy);
         AcceptEnvido();
+        AudioEvents.RaisePlaySFX(_acceptSound);
         _gm.ResolveCallEnd();
     }
 
@@ -109,6 +122,7 @@ public class EnvidoManager : MonoBehaviour
     {
         _uiConsole.Write("No quiero", ConsoleOwner.Enemy);
         DenyEnvido();
+        AudioEvents.RaisePlaySFX(_denySound);
         _gm.ResolveCallEnd();
     }
 
@@ -126,10 +140,12 @@ public class EnvidoManager : MonoBehaviour
         {
             _uiConsole.Write("You win!", ConsoleOwner.Player);
             _scoreManager.AddPoints(GetEnvidoPoints());
+            AudioEvents.RaisePlaySFX(_envidoWinSound);
         }
         else
         {
             _uiConsole.Write("Enemy wins!", ConsoleOwner.Enemy);
+            AudioEvents.RaisePlaySFX(_envidoLoseSound);
         }
 
         ResolveEnvido();
@@ -139,7 +155,6 @@ public class EnvidoManager : MonoBehaviour
     {
         if (_gm.CallOwner == CallOwner.Player)
             _scoreManager.AddPoints(GetEnvidoDeniedPoints());
-
         ResolveEnvido();
     }
 

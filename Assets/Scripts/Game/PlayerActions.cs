@@ -75,7 +75,7 @@ public class PlayerActions : MonoBehaviour
 
         Hand hand = RunManager.Instance.GameManager.GetComponent<Hand>();
         if (hand == null)
-            hand = FindObjectOfType<Hand>();
+            hand = FindFirstObjectByType<Hand>(); 
 
         bool success = hand.SwapPlayerCard(cardToReplace, _pendingSwapCard);
         if (success)
