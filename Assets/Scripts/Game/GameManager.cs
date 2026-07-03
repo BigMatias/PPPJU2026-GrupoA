@@ -182,6 +182,7 @@ public class GameManager : MonoBehaviour
 
     public void ResolveCallEnd()
     {
+    
         if (_stateBeforeCall == GameState.EnemyTurn)
         {
             CancelEnemyTurn();
@@ -192,7 +193,6 @@ public class GameManager : MonoBehaviour
         {
             CancelEnemyTurn();
             cardManager.AllowEnemyToPlay();
-            SetState(GameState.PlayerTurn);
         }
     }
 
@@ -202,7 +202,10 @@ public class GameManager : MonoBehaviour
         CallOwner = owner;
     }
 
-    public void SetStateBeforeCall(GameState state) => _stateBeforeCall = state;
+    public void SetStateBeforeCall(GameState state)
+    {
+        _stateBeforeCall = state;
+    }
     public void SetState(GameState state) => CurrentState = state;
     
 

@@ -12,8 +12,16 @@ public class EnemyAI : MonoBehaviour
 
     public void RespondToPlayer(GameManager gm)
     {
-        if (gm.CurrentCall == CallType.Truco) { RespondToTruco(gm); return; }
-        if (gm.CurrentCall == CallType.Envido) { RespondToEnvido(gm); return; }
+        Debug.Log($"RespondToPlayer | CurrentCall: {gm.CurrentCall} | CurrentState: {gm.CurrentState}");
+        if (gm.CurrentCall == CallType.Truco)
+        {
+            RespondToTruco(gm); return;
+        }
+
+        if (gm.CurrentCall == CallType.Envido)
+        {
+            RespondToEnvido(gm); return;
+        }
         TakeTurn(gm);
     }
 
@@ -27,7 +35,7 @@ public class EnemyAI : MonoBehaviour
             PlayCard();
         else if (decision < 60 && !gm.TrucoPlayedThisRound)
             gm.EnemySingsTruco();
-        else if (decision < 80 && !gm.EnvidoResolved && gm.IsFirstRound())
+        else if (decision < 80 && !gm.EnvidoResolved && gm.IsFirstRound() && !gm.TrucoPlayedThisRound)
             SingEnvido(gm);
         else
             PlayCard();
@@ -39,11 +47,17 @@ public class EnemyAI : MonoBehaviour
     {
         int decision = UnityEngine.Random.Range(0, 100);
 
-        if (decision < 30) { gm.EnemyFolds(); return; }
-        if (decision < 70) { gm.EnemyAccepts(); return; }
+        if (decision < 30)
+        {
+            gm.EnemyFolds(); return;
+        }
 
-        // subir solo si puede
-        if (gm.CallOwner == CallOwner.Player && gm.TrucoState != TrucoState.ValeCuatro)
+        if (decision < 70)
+        {
+            gm.EnemyAccepts(); return;
+        }
+
+        if (gm.TrucoState != TrucoState.ValeCuatro)
             gm.EnemyRaisesTruco();
         else
             gm.EnemyAccepts();
@@ -55,10 +69,16 @@ public class EnemyAI : MonoBehaviour
     {
         int decision = UnityEngine.Random.Range(0, 100);
 
-        if (decision < 30) { gm.EnemyDenies(); return; }
-        if (decision < 70) { gm.EnemyAccepts(); return; }
+        if (decision < 30)
+        {
+            gm.EnemyDenies(); return;
+        }
 
-        // subir si puede
+        if (decision < 70)
+        {
+            gm.EnemyAccepts(); return;
+        }
+
         EnvidoState raise = GetEnvidoRaise(gm.EnvidoState);
         if (raise != EnvidoState.None && gm.CallOwner == CallOwner.Player)
             gm.EnemySingsEnvido(raise);
@@ -85,7 +105,9 @@ public class EnemyAI : MonoBehaviour
 
     private void PlayCard()
     {
-        if (enemyHand.Count == 0) return;
+        if (enemyHand.Count == 0) 
+            return;
+        
         Card card = enemyHand[0];
         enemyHand.RemoveAt(0);
         CardView view = card.cardGO.GetComponent<CardView>();

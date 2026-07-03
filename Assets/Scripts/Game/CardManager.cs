@@ -88,8 +88,18 @@ public class CardManager : MonoBehaviour
 
     public void AllowEnemyToPlay()
     {
-        if (_playerPlayedThisRound)
+        Debug.Log($"AllowEnemyToPlay | _playerPlayedThisRound: {_playerPlayedThisRound}");
+    
+        if (!_playerPlayedThisRound)
+        {
             _enemyPlayedThisRound = false;
+            _gm.SetState(GameState.PlayerTurn); // ← asegurate que esto esté
+            return;
+        }
+
+        _enemyPlayedThisRound = false;
+        _gm.SetState(GameState.EnemyTurn);
+        _gm.ScheduleEnemyTurn(1f);
     }
 
     // ── Resolution ─────────────────────────────────────────────────
