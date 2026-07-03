@@ -4,9 +4,13 @@ using UnityEngine;
 
 public class RoundManager : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private GameManager _gameManager;
     [SerializeField] private RunDataSO _runData;
-    
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip _winGameSound;   // ← nuevo
+    [SerializeField] private AudioClip _loseGameSound;  // ← nuevo
     public int CurrentChico => _currentChico;
     public int CurrentMesa => _currentMesa;
     public int MesasWonThisChico => _mesasWonThisChico;
@@ -67,17 +71,25 @@ public class RoundManager : MonoBehaviour
         {
             _currentChico++;
             if (_currentChico >= _runData.chicosNeededToWin)
+            {
+                AudioEvents.RaiseStopMusic();
+                AudioEvents.RaisePlaySFX(_winGameSound);
                 OnWinGame?.Invoke();
+            }
             else
             {
                 _currentMesa = 0;
                 _mesasWonThisChico = 0;
                 OnChicoWon?.Invoke();
-                RunManager.Instance.ShopManager.OpenShop(StartChico); // ← shop al ganar chico
+                RunManager.Instance.ShopManager.OpenShop(StartChico);
             }
         }
         else
+        {
+            AudioEvents.RaiseStopMusic();
+            AudioEvents.RaisePlaySFX(_loseGameSound);
             OnLoseGame?.Invoke();
+        }
     }
 
     // ── Mesa ───────────────────────────────────────────────────────
@@ -159,6 +171,16 @@ public class RoundManager : MonoBehaviour
 
     public void SetManosPerMesa(int value) => _manosPerMesa = value;
 
-    public void CheatCallWin() => OnWinGame?.Invoke();
-    public void CheatCallLose() => OnLoseGame?.Invoke();
+    public void CheatCallWin()
+    {
+        AudioEvents.RaiseStopMusic();
+        AudioEvents.RaisePlaySFX(_winGameSound);
+        OnWinGame?.Invoke();
+    }
+    public void CheatCallLose()
+    {
+        AudioEvents.RaiseStopMusic();
+        AudioEvents.RaisePlaySFX(_loseGameSound);
+        OnLoseGame?.Invoke();
+    }
 }

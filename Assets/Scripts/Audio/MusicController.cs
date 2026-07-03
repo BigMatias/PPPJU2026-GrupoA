@@ -10,7 +10,7 @@ public class MusicController : MonoBehaviour
             AudioEvents.RaisePlayMusic(backgroundMusic);
 
         if (ambienceLoop != null)
-            AudioEvents.RaisePlayLoopedSFX(ambienceLoop);
+            AudioEvents.RaisePlayMusic(ambienceLoop);
     }
     private void OnDestroy()
     {
