@@ -112,6 +112,7 @@ public class ScoreManager : MonoBehaviour
 
     public float GetEnvidoDeniedPoints(EnvidoState state) => state switch
     {
+        
         EnvidoState.Envido => 1f,
         EnvidoState.EnvidoEnvido => 2f,
         EnvidoState.RealEnvido => 4f,
