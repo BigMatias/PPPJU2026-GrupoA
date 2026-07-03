@@ -1,15 +1,9 @@
 using UnityEngine;
 public class AudioManager : MonoBehaviour
 {
-    private AudioSource musicSource;
-    private AudioSource sfxSource;
-    private AudioSource uiSource;
-    public void Setup(AudioSource music, AudioSource sfx, AudioSource ui)
-    {
-        musicSource = music;
-        sfxSource = sfx;
-        uiSource = ui;
-    }
+    [SerializeField] private AudioSource musicSource;
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource uiSource;
     private void OnEnable()
     {
         AudioEvents.OnPlayMusic += PlayMusic;
