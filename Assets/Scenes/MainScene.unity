@@ -11952,7 +11952,6 @@ MonoBehaviour:
   _scoreManager: {fileID: 2084428202}
   _trucoSound: {fileID: 0}
   _retrucoSound: {fileID: 0}
-  _valeCuatroSound: {fileID: 0}
   _acceptSound: {fileID: 0}
   _denySound: {fileID: 0}
 --- !u!114 &2084428199
