@@ -8,6 +8,11 @@ public class ScoreManager : MonoBehaviour
 
     [SerializeField] private RunDataSO _runData;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioClip _pointTickSound;
+    [SerializeField] private AudioClip _multBumpSound;
+    [SerializeField] private AudioClip _scoreTallySound;
+
     private float _basePoints;
     private float _baseMult;
     private float _currentPoints;
@@ -42,18 +47,21 @@ public class ScoreManager : MonoBehaviour
     {
         _currentPoints += points;
         OnScoreChanged?.Invoke(_currentPoints, _currentMult);
+        AudioEvents.RaisePlaySFX(_pointTickSound);
     }
 
     public void MultiplyMult(float mult)
     {
         _currentMult *= mult;
         OnScoreChanged?.Invoke(_currentPoints, _currentMult);
+        AudioEvents.RaisePlaySFX(_multBumpSound);
     }
 
     public void NotifyFinalScore()
     {
         _currentScore += TotalScore;
         OnCalculateScore?.Invoke(_currentPoints, _currentMult, _currentScore);
+        AudioEvents.RaisePlaySFX(_scoreTallySound);
     }
 
     // ── Card ───────────────────────────────────────────────────────

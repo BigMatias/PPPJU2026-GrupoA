@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+
 [RequireComponent(typeof(Button))]
 public class ButtonSfx : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
 {
@@ -13,14 +14,16 @@ public class ButtonSfx : MonoBehaviour, IPointerEnterHandler, IPointerClickHandl
     {
         _button = GetComponent<Button>();
     }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (!_button.interactable) return;
-        AudioManager.Instance.PlayUI(_hoverSound);
+        AudioEvents.RaisePlayUI(_hoverSound);
     }
+
     public void OnPointerClick(PointerEventData eventData)
     {
         if (!_button.interactable) return;
-        AudioManager.Instance.PlayUI(_clickSound);
+        AudioEvents.RaisePlayUI(_clickSound);
     }
 }

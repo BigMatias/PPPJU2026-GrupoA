@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private EnemyAI enemyAI;
     [SerializeField] private RunDataSO runData;
     [SerializeField] private PlayerActions playerActions;
@@ -15,6 +16,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private CardManager cardManager;
     [SerializeField] private ScoreManager scoreManager;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioClip _roundWonSound;
+    [SerializeField] private AudioClip _roundLostSound;
     public GameState CurrentState { get; private set; }
     public CallType CurrentCall { get; private set; } = CallType.None;
     public CallOwner CallOwner { get; private set; } = CallOwner.None;
@@ -159,10 +163,12 @@ public class GameManager : MonoBehaviour
         {
             uiConsole.Write("You won the hand", ConsoleOwner.Player);
             scoreManager.AddRoundWonPoints();
+            AudioEvents.RaisePlaySFX(_roundWonSound);
         }
         else
         {
             uiConsole.Write("The enemy won the hand", ConsoleOwner.Enemy);
+            AudioEvents.RaisePlaySFX(_roundLostSound);
         }
 
         scoreManager.NotifyFinalScore();

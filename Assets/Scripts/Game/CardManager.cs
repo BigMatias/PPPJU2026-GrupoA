@@ -3,11 +3,15 @@ using UnityEngine;
 
 public class CardManager : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private GameManager _gm;
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private RunDataSO _runData;
     [SerializeField] private PlayerActions _playerActions;
     [SerializeField] private EnemyAI _enemyAI;
+
+    [Header("Sounds")]
+    [SerializeField] private AudioClip _cardPlaceSound;
 
     private Card _playerCardPlayed;
     private Card _enemyCardPlayed;
@@ -96,6 +100,7 @@ public class CardManager : MonoBehaviour
 
     private void AfterCardPlayed()
     {
+        AudioEvents.RaisePlaySFX(_cardPlaceSound);
         if (_playerCardPlayed == null || _enemyCardPlayed == null)
         {
             if (_playerCardPlayed != null)

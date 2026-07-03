@@ -3,10 +3,18 @@ using UnityEngine;
 
 public class TrucoManager : MonoBehaviour
 {
+    [Header("Gameplay")]
     [SerializeField] private GameManager _gm;
     [SerializeField] private RunDataSO _runData;
     [SerializeField] private UIConsole _uiConsole;
     [SerializeField] private ScoreManager _scoreManager;
+
+    [Header("Audio Clips")]
+    [SerializeField] private AudioClip _trucoSound;
+    [SerializeField] private AudioClip _retrucoSound;
+    [SerializeField] private AudioClip _valeCuatroSound;
+    [SerializeField] private AudioClip _acceptSound;
+    [SerializeField] private AudioClip _denySound;
 
     public event Action OnEnemySingTruco;
     
@@ -29,6 +37,7 @@ public class TrucoManager : MonoBehaviour
         _gm.SetCurrentCall(CallType.Truco, CallOwner.Player);
         TrucoPlayedThisRound = true;
         _uiConsole.Write("¡Truco!", ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_trucoSound);
 
         _gm.WaitEnemyResponse();
     }
@@ -40,6 +49,7 @@ public class TrucoManager : MonoBehaviour
         TrucoState = TrucoState.Retruco;
         _gm.SetCurrentCall(CallType.Truco, CallOwner.Player);
         _uiConsole.Write("¡Retruco!", ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_retrucoSound);
 
         _gm.WaitEnemyResponse();
     }
@@ -50,6 +60,7 @@ public class TrucoManager : MonoBehaviour
 
         TrucoState = TrucoState.ValeCuatro;
         _uiConsole.Write("¡Vale Cuatro!", ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_valeCuatroSound);
 
         _gm.WaitEnemyResponse();
     }
@@ -57,6 +68,7 @@ public class TrucoManager : MonoBehaviour
     public void PlayerAcceptsTruco()
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_acceptSound);
         AcceptTruco();
         _gm.ResolveCallEnd();
     }
@@ -64,6 +76,7 @@ public class TrucoManager : MonoBehaviour
     public void PlayerDeniesTruco()
     {
         _uiConsole.Write("No quiero", ConsoleOwner.Player);
+        AudioEvents.RaisePlaySFX(_denySound);
         _gm.EndRound(false);
     }
 
@@ -77,6 +90,7 @@ public class TrucoManager : MonoBehaviour
         _gm.CancelEnemyTurn();
         _gm.SetState(GameState.PlayerTurn);
         _uiConsole.Write("¡Truco!", ConsoleOwner.Enemy);
+        AudioEvents.RaisePlaySFX(_trucoSound);
         OnEnemySingTruco?.Invoke();
     }
 
@@ -86,6 +100,7 @@ public class TrucoManager : MonoBehaviour
         {
             _uiConsole.Write("¡Retruco!", ConsoleOwner.Enemy);
             TrucoState = TrucoState.Retruco;
+            AudioEvents.RaisePlaySFX(_retrucoSound);
         }
         else if (TrucoState == TrucoState.Retruco)
         {
@@ -102,6 +117,7 @@ public class TrucoManager : MonoBehaviour
     public void EnemyAcceptsTruco()
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Enemy);
+        AudioEvents.RaisePlaySFX(_acceptSound);
         AcceptTruco();
         _gm.ResolveCallEnd();
     }
@@ -109,6 +125,7 @@ public class TrucoManager : MonoBehaviour
     public void EnemyDeniesTruco()
     {
         _uiConsole.Write("No quiero", ConsoleOwner.Enemy);
+        AudioEvents.RaisePlaySFX(_denySound);
         _gm.EndRound(true);
     }
 
