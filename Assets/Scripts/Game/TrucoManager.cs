@@ -10,12 +10,18 @@ public class TrucoManager : MonoBehaviour
     [SerializeField] private ScoreManager _scoreManager;
 
     public event Action OnEnemySingTruco;
-    
+    public event Action<bool> OnTrucoAccepted;
+
+    [Header("Audio Clips")]
+    [SerializeField] private AudioClip _trucoSound;
+    [SerializeField] private AudioClip _retrucoSound;
+    [SerializeField] private AudioClip _acceptSound;
+    [SerializeField] private AudioClip _denySound;
+
     public TrucoState TrucoState { get; private set; } = TrucoState.None;
     public bool TrucoPlayedThisRound { get; private set; } = false;
-    
-    private bool _playerSangTruco = false;
 
+    private bool _playerSangTruco = false;
     public void ResetHand()
     {
         TrucoState = TrucoState.None;
