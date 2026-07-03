@@ -12,7 +12,8 @@ public class EnvidoManager : MonoBehaviour
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private PlayerActions _playerActions;
     [SerializeField] private EnemyAI _enemyAI;
-
+    
+    public event Action OnEnvidoResolved;    
     public EnvidoState EnvidoState { get; private set; } = EnvidoState.None;
     public bool EnvidoResolved { get; private set; } = false;
 
@@ -55,8 +56,12 @@ public class EnvidoManager : MonoBehaviour
 
     public void PlayerSingsEnvido(EnvidoState type)
     {
-        if (_gm.CurrentState != GameState.PlayerTurn || EnvidoResolved || !_gm.IsFirstRound()) return;
-        if (!IsValidRaise(EnvidoState, type)) return;
+        if (_gm.CurrentState != GameState.PlayerTurn || EnvidoResolved || !_gm.IsFirstRound()) 
+            return;
+        if (_gm.TrucoPlayedThisRound) 
+            return;
+        if (!IsValidRaise(EnvidoState, type)) 
+            return;
 
         _uiConsole.Write(GetMessage(EnvidoState, type), ConsoleOwner.Player);
         EnvidoState = type;
@@ -143,6 +148,7 @@ public class EnvidoManager : MonoBehaviour
         EnvidoState = EnvidoState.None;
         EnvidoResolved = true;
         _gm.SetCurrentCall(CallType.None, CallOwner.None);
+        OnEnvidoResolved?.Invoke();
     }
 
     // ── Score helpers ──────────────────────────────────────────────

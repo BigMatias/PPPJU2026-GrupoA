@@ -131,30 +131,24 @@ public class Hand : MonoBehaviour
     }
     public bool SwapPlayerCard(Card oldCard, CardDataSO newCardData)
     {
-        // Buscar en qué slot visual está la carta
         foreach (Transform container in playerHandContainers)
         {
             CardView view = container.GetComponentInChildren<CardView>();
             if (view != null && view.card == oldCard)
             {
-                // Crear la nueva carta con el mismo GameObject
                 Card newCard = new Card(newCardData)
                 {
                     cardGO = oldCard.cardGO
                 };
 
-                // Actualizar el visual sin cambiar el GameObject
                 view.Setup(newCard);
                 newCard.cardGO.layer = (int)Layers.Player;
 
-                // Actualizar la lista interna de Hand
                 int idx = _playerHand.IndexOf(oldCard);
                 if (idx >= 0) _playerHand[idx] = newCard;
 
-                // Actualizar la lista en PlayerActions
                 playerActions.ReplaceCard(oldCard, newCard);
 
-                // Descartar la carta vieja al mazo
                 deck.Discard(oldCard);
                 
                 return true;
