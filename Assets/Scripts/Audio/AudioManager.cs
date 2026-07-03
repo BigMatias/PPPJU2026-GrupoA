@@ -35,6 +35,7 @@ public class AudioManager : MonoBehaviour
         if (musicSource == null || clip == null) return;
         if (musicSource.clip == clip) return;
         musicSource.clip = clip;
+        musicSource.loop = true;
         musicSource.Play();
     }
     private void StopMusic()
