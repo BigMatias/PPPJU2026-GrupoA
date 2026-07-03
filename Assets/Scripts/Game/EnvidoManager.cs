@@ -85,7 +85,7 @@ public class EnvidoManager : MonoBehaviour
     {
         _uiConsole.Write("No quiero", ConsoleOwner.Player);
         DenyEnvido();
-        AudioEvents.RaisePlaySFX(_den);
+        AudioEvents.RaisePlaySFX(_denySound);
         _gm.ResolveCallEnd();
     }
 

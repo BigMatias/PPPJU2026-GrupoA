@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
 public class UiMainMenuButtons : MonoBehaviour
 {
     [Header("Canvas references")]
@@ -70,13 +69,13 @@ public class UiMainMenuButtons : MonoBehaviour
     }
     private void CloseSettings()
     {
-        AudioManager.Instance.PlayUI(buttonClickSfx);
+        AudioEvents.RaisePlayUI(buttonClickSfx);
         settingsCanvas.SetActive(false);
         mainCanvas.SetActive(true);
     }
     private void CloseCredits()
     {
-        AudioManager.Instance.PlayUI(buttonClickSfx);
+        AudioEvents.RaisePlayUI(buttonClickSfx);
         creditsCanvas.SetActive(false);
         mainCanvas.SetActive(true);
     }
@@ -90,7 +89,7 @@ public class UiMainMenuButtons : MonoBehaviour
         entry.eventID = EventTriggerType.PointerEnter;
         entry.callback.AddListener((eventData) =>
         {
-            AudioManager.Instance?.PlayUI(buttonHoverSfx);
+            AudioEvents.RaisePlayUI(buttonHoverSfx);
         });
 
         trigger.triggers.Add(entry);
