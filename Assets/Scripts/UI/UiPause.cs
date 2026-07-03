@@ -12,7 +12,8 @@ public class UiPause : MonoBehaviour
     [SerializeField] private Button _btnExit;
 
     [Header("Sounds")]
-    [SerializeField] private AudioClip _pauseSound;
+    [SerializeField] private AudioClip _pauseOnSound;
+    [SerializeField] private AudioClip _pauseOffSound;
     private void Start()
     {
         _panelPause.SetActive(false);
@@ -35,14 +36,14 @@ public class UiPause : MonoBehaviour
     {
         _panelPause.SetActive(true);
         RunManager.Instance.PauseManager.ChangePause();
-        AudioEvents.RaisePlaySFX(_pauseSound);
+        AudioEvents.RaisePlaySFX(_pauseOnSound);
     }
 
     private void ContinuePressed()
     {
         _panelPause.SetActive(false);
         RunManager.Instance.PauseManager.ChangePause();
-        AudioEvents.RaisePlaySFX(_pauseSound);
+        AudioEvents.RaisePlaySFX(_pauseOffSound);
     }
 
     private void MainMenuPressed() => SceneManager.LoadScene("MainMenu");
