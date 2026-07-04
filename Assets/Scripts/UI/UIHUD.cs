@@ -111,7 +111,6 @@ public class UIHUD : MonoBehaviour
             _retrucoButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Truco);
             _valeCuatroButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Retruco);
             _mazoButton.gameObject.SetActive(true);
-            Debug.Log($"Retruco: {_retrucoButton.gameObject.activeSelf} | ValeCuatro: {_valeCuatroButton.gameObject.activeSelf}");
             return;
         }
         ResetSections();

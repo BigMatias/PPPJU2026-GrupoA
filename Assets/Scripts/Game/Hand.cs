@@ -53,7 +53,12 @@ public class Hand : MonoBehaviour
     private void ClearContainer(Transform container)
     {
         for (int i = container.childCount - 1; i >= 0; i--)
-            DestroyImmediate(container.GetChild(i).gameObject);
+        {
+            GameObject child = container.GetChild(i).gameObject;
+            if (child.TryGetComponent<CardView>(out var cardView))
+                deck.Discard(cardView.card);
+            Destroy(child);
+        }
     }
 
     private void ClearTable()

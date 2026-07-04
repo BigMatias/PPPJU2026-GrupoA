@@ -12,7 +12,6 @@ public class EnemyAI : MonoBehaviour
 
     public void RespondToPlayer(GameManager gm)
     {
-        Debug.Log($"RespondToPlayer | CurrentCall: {gm.CurrentCall} | CurrentState: {gm.CurrentState}");
         if (gm.CurrentCall == CallType.Truco)
         {
             RespondToTruco(gm); return;

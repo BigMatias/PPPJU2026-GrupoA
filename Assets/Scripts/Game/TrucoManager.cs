@@ -83,10 +83,10 @@ public class TrucoManager : MonoBehaviour
     public void PlayerAcceptsTruco()
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Player);
-        AudioEvents.RaisePlaySFX(_acceptSound);
         AcceptTruco();
         _gm.ResolveCallEnd();
-        OnTrucoAccepted?.Invoke(true); 
+        bool canRaise = TrucoState != TrucoState.ValeCuatro;
+        OnTrucoAccepted?.Invoke(canRaise);
     }
 
     public void PlayerDeniesTruco()
@@ -138,22 +138,11 @@ public class TrucoManager : MonoBehaviour
     public void EnemyAcceptsTruco()
     {
         _uiConsole.Write("Quiero", ConsoleOwner.Enemy);
-        AudioEvents.RaisePlaySFX(_acceptSound);
         AcceptTruco();
-
-        if (_playerSangTruco)
-        {
-            _playerSangTruco = false;
-            _gm.CancelEnemyTurn();
-            _gm.SetState(GameState.PlayerTurn);
-            OnTrucoAccepted?.Invoke(true);
-        }
-        else
-        {
-            _playerSangTruco = false;
-            _gm.ResolveCallEnd();
-            OnTrucoAccepted?.Invoke(false);
-        }
+        _playerSangTruco = false;
+        _gm.CancelEnemyTurn();
+        _gm.SetState(GameState.PlayerTurn);
+        OnTrucoAccepted?.Invoke(false); 
     }
     
     public void EnemyDeniesTruco()
@@ -167,7 +156,6 @@ public class TrucoManager : MonoBehaviour
 
     private void AcceptTruco()
     {
-        Debug.Log($"AcceptTruco llamado desde: {System.Environment.StackTrace}");
         _scoreManager.ApplyTrucoMult(TrucoState);
         TrucoPlayedThisRound = true;
         _gm.SetCurrentCall(CallType.None, CallOwner.None);

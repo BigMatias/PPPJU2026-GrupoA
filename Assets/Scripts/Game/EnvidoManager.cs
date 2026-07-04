@@ -35,17 +35,15 @@ public class EnvidoManager : MonoBehaviour
 
     private bool IsValidRaise(EnvidoState current, EnvidoState next)
     {
-        return (current, next) switch
+        bool result = next switch
         {
-            (EnvidoState.None, _) => true,
-            (EnvidoState.Envido, EnvidoState.Envido) => true,
-            (EnvidoState.Envido, EnvidoState.RealEnvido) => true,
-            (EnvidoState.Envido, EnvidoState.FaltaEnvido) => true,
-            (EnvidoState.EnvidoEnvido, EnvidoState.RealEnvido) => true,
-            (EnvidoState.EnvidoEnvido, EnvidoState.FaltaEnvido) => true,
-            (EnvidoState.RealEnvido, EnvidoState.FaltaEnvido) => true,
+            EnvidoState.Envido => current == EnvidoState.None,
+            EnvidoState.EnvidoEnvido => current == EnvidoState.Envido,
+            EnvidoState.RealEnvido => current == EnvidoState.None || current == EnvidoState.Envido || current == EnvidoState.EnvidoEnvido,
+            EnvidoState.FaltaEnvido => current != EnvidoState.FaltaEnvido,
             _ => false
         };
+        return result;
     }
 
     private string GetMessage(EnvidoState current, EnvidoState type)

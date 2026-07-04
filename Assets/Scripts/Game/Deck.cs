@@ -56,6 +56,5 @@ public class Deck : MonoBehaviour
     {
         Card newCard = new Card(cardData);
         drawPile.Add(newCard.cardDataSO);
-        Debug.Log($"[Deck] Carta agregada: {cardData.name}");
     }
 }

@@ -35,7 +35,7 @@ public class PlayerActions : MonoBehaviour
         if (hit.collider == null) return;
         if (hit.collider.gameObject.layer != (int)Layers.Player) return;
         if (!hit.collider.TryGetComponent<CardView>(out var cardView)) return;
-
+        
         if (_isSwapMode)
         {
             ExecuteSwap(cardView.card);
