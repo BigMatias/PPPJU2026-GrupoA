@@ -8088,19 +8088,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 626991844459029206, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 802724271239696613, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 934643676497812281, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1626710263212106453, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3068380736765175243, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_Pivot.x
@@ -8196,11 +8196,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6421017850162577467, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6778861432632650563, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7701824580854345339, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
+      propertyPath: m_SortingOrder
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 8661665040966588241, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
+      propertyPath: m_Color.a
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8738051296313679777, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9187570087337400398, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -11952,7 +11968,6 @@ MonoBehaviour:
   _scoreManager: {fileID: 2084428202}
   _trucoSound: {fileID: 0}
   _retrucoSound: {fileID: 0}
-  _valeCuatroSound: {fileID: 0}
   _acceptSound: {fileID: 0}
   _denySound: {fileID: 0}
 --- !u!114 &2084428199
