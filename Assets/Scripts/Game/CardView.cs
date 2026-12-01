@@ -38,13 +38,13 @@ public class CardView : MonoBehaviour
 
     private void OnDestroy()
     {
-        DOTween.Kill(this);
+        transform.DOKill();
     }
 
     // Children game object with SpriteRenderer for outline effect
     private void CreateOutline()
     {
-        GameObject outlineGO = new GameObject("Outline");
+        GameObject outlineGO = new("Outline");
         outlineGO.transform.SetParent(transform);
         outlineGO.transform.localPosition = Vector3.zero;
         outlineGO.transform.localScale = Vector3.one * 1.04f;
@@ -85,7 +85,7 @@ public class CardView : MonoBehaviour
     {
         _canBeSelected = false;
         transform.DOKill();
-        transform.DOScale(_tableSize, 0.15f);
+        transform.DOScale(_tableSize, 0.15f).SetLink(gameObject);
         SetOutline(false);
         SetOffParticles();
     }
@@ -116,7 +116,7 @@ public class CardView : MonoBehaviour
         if (!_canBeSelected) return;
         transform.DOKill();
         Vector3 goal = isPointerEnter ? _maxSize : _initSize;
-        transform.DOScale(goal, _time);
+        transform.DOScale(goal, _time).SetLink(gameObject);
     }
 
     public void SetForPlayer() => _canBeSelected = true;
@@ -127,7 +127,7 @@ public class CardView : MonoBehaviour
     {
         transform.DOKill();
         transform.localScale = _tableSize;
-        transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f);
+        transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f).SetLink(gameObject);
     }
 
     public void CardDenided()
@@ -144,6 +144,6 @@ public class CardView : MonoBehaviour
         else
             moveHor = new(-0.2f, 0f, 0f);
 
-        transform.DOPunchPosition(moveHor, duration);
+        transform.DOPunchPosition(moveHor, duration).SetLink(gameObject);
     }
 }
