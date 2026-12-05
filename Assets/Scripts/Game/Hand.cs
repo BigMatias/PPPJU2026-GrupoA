@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Hand : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private Deck deck;
     [SerializeField] private PlayerActions playerActions;
     [SerializeField] private EnemyAI enemyAI;
@@ -16,8 +17,13 @@ public class Hand : MonoBehaviour
 
     private List<Card> _playerHand = new List<Card>();
     private List<Card> _enemyHand = new List<Card>();
+    private List<Card> _initialPlayerHand = new List<Card>();
+    private List<Card> _initialEnemyHand = new List<Card>();
     private List<Card> _playerPlayedCards = new List<Card>();
     private List<Card> _enemyPlayedCards = new List<Card>();
+
+    public List<Card> InitialPlayerHand => _initialPlayerHand;
+    public List<Card> InitialEnemyHand => _initialEnemyHand;
 
     private int _playerTableIndex = 0;
     private int _enemyTableIndex = 0;
@@ -42,10 +48,12 @@ public class Hand : MonoBehaviour
         {
             Card playerCard = CreateCard(playerHandContainers[i], true);
             _playerHand.Add(playerCard);
+            _initialPlayerHand.Add(playerCard);
             playerActions.AddCard(playerCard);
 
             Card enemyCard = CreateCard(enemyHandContainers[i], false);
             _enemyHand.Add(enemyCard);
+            _initialEnemyHand.Add(enemyCard);
             enemyAI.AddCard(enemyCard);
         }
     }
@@ -55,7 +63,7 @@ public class Hand : MonoBehaviour
         for (int i = container.childCount - 1; i >= 0; i--)
         {
             GameObject child = container.GetChild(i).gameObject;
-            if (child.TryGetComponent<CardView>(out var cardView))
+            if (child.TryGetComponent(out CardView cardView))
                 deck.Discard(cardView.card);
             Destroy(child);
         }
@@ -74,6 +82,10 @@ public class Hand : MonoBehaviour
 
         _playerHand.Clear();
         _enemyHand.Clear();
+
+        _initialPlayerHand.Clear();
+        _initialEnemyHand.Clear();
+
         _playerPlayedCards.Clear();
         _enemyPlayedCards.Clear();
 
@@ -102,7 +114,7 @@ public class Hand : MonoBehaviour
         else
         {
             cardGO.layer = (int)Layers.None;
-            view.Flip(card);
+            view.ShowBack();
         }
 
         return card;
@@ -110,7 +122,6 @@ public class Hand : MonoBehaviour
     
     private void OnPlayerCardPlayed(Card card)
     {
-        if (RunManager.Instance.GameManager.CurrentState != GameState.PlayerTurn) return; 
         if (_playerTableIndex >= playerPlayedCardContainers.Length) return;
         MoveCardToTable(card, playerPlayedCardContainers[_playerTableIndex]);
         _playerHand.Remove(card);
@@ -126,6 +137,7 @@ public class Hand : MonoBehaviour
         _enemyPlayedCards.Add(card);
         _enemyTableIndex++;
     }
+
     private void MoveCardToTable(Card card, Transform slot)
     {
         if (card.cardGO == null || slot == null) return;
@@ -134,6 +146,7 @@ public class Hand : MonoBehaviour
         card.cardGO.transform.localRotation = Quaternion.identity;
         card.cardGO.layer = (int)Layers.None;
     }
+
     public bool SwapPlayerCard(Card oldCard, CardDataSO newCardData)
     {
         foreach (Transform container in playerHandContainers)
@@ -150,7 +163,11 @@ public class Hand : MonoBehaviour
                 newCard.cardGO.layer = (int)Layers.Player;
 
                 int idx = _playerHand.IndexOf(oldCard);
-                if (idx >= 0) _playerHand[idx] = newCard;
+                if (idx >= 0)
+                {
+                    _playerHand[idx] = newCard;
+                    _initialPlayerHand[idx] = newCard;
+                }
 
                 playerActions.ReplaceCard(oldCard, newCard);
 

@@ -7,5 +7,7 @@
 
 public abstract class GauchoEffectSO : ScriptableObject
 {
-    public abstract void Execute(GauchoContext context, GauchoInstance owner);
+    public GameEvents triggerEvent = GameEvents.ScoreCalculation;
+    public bool oncePerHand = true;
+    public abstract bool Execute(GauchoContext context, GauchoInstance owner);
 }

@@ -49,12 +49,12 @@ public class Deck : MonoBehaviour
 
     public void Discard(Card card)
     {
-        discardPile.Add(card.cardDataSO);
+        if (card != null && card.cardDataSO != null)
+            discardPile.Add(card.cardDataSO);
     }
     
     public void AddCardToDeck(CardDataSO cardData)
     {
-        Card newCard = new Card(cardData);
-        drawPile.Add(newCard.cardDataSO);
+        drawPile.Add(cardData);
     }
 }

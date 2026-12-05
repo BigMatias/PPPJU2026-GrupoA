@@ -9,8 +9,7 @@
 
 public class GauchoContext
 {
-    public int points;
-    public float mult;
+    public ScoreManager scoreMng;
 
     public Card playedCard;
     public List<Card> hand;
