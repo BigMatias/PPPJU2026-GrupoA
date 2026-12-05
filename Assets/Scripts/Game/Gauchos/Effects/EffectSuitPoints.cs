@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 
 /* ----- FACU -----
@@ -16,29 +15,17 @@ public class EffectSuitPoints : GauchoEffectSO
     [SerializeField] private Suit _targetSuit;
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        if (context.playedCard == null || context.playedCard.cardDataSO == null) return;
+        if (context.playedCard == null || context.playedCard.cardDataSO == null) return false;
 
         if (context.playedCard.cardDataSO.suit == _targetSuit)
         {
-            context.points += _bonus;
+            context.scoreMng.AddPoints(_bonus);
             Debug.Log("Suit point effect was successful");
+            return true;
         }
-        else
-            Debug.Log("Suits weren't equal");
-    }
-}
 
-[CreateAssetMenu(fileName = "SuitPoints", menuName = "Gauchos/Effects/SuitPoints")]
-public class EffectMultEveryRound : GauchoEffectSO // 9
-{
-    [SerializeField] private int _bonus;
-
-    public override void Execute(GauchoContext context, GauchoInstance owner)
-    {
-        owner.stack++;
-        context.points *= _bonus * owner.stack;
-        Debug.Log("Added mult for round played");
+        return false;
     }
 }

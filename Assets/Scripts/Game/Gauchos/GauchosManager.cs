@@ -27,7 +27,7 @@ public class GauchosManager : MonoBehaviour
         GauchoInstance newGaucho = new(gauchoSO);
         _activeGauchosList.Add(newGaucho);
         OnAddGaucho?.Invoke(newGaucho.data);
-        Debug.Log("Se agreg� " + newGaucho.data.name + " a los gauchos activos");
+        Debug.Log("Se agrego " + newGaucho.data.name + " a los gauchos activos");
     }
 
     public GauchoInstance GetActiveGaucho(GauchoInstance instance)
@@ -41,13 +41,9 @@ public class GauchosManager : MonoBehaviour
 
     public List<GauchoInstance> GetActiveGauchosList() => _activeGauchosList;
 
-    public void SetContext(int? points = null, float? mult = null, Card playedCard = null, List<Card> hand = null, int? trucosWon = null, bool? wonLastRound = null)
+    public void SetContext(Card playedCard = null, List<Card> hand = null, int? trucosWon = null, bool? wonLastRound = null)
     {
-        if (points.HasValue)
-            Context.points = points.Value;
-
-        if (mult.HasValue)
-            Context.mult = mult.Value;
+        Context.scoreMng = RunManager.Instance.ScoreManager;
 
         if (playedCard != null)
             Context.playedCard = playedCard;
@@ -64,18 +60,23 @@ public class GauchosManager : MonoBehaviour
 
     public GauchoContext GetContext() => Context;
 
-    public void Trigger(GameEvents gameEvents)
+    public void Trigger(GameEvents gameEvent)
     {
-        if (gameEvents != GameEvents.CardPlayed)
+        if (gameEvent != GameEvents.CardPlayed)
             Context.playedCard = null;
 
         foreach (GauchoInstance gaucho in _activeGauchosList)
-            if (!gaucho.activatedThisTurn)
+        {
+            foreach (GauchoEffectSO effect in gaucho.data.effects)
             {
-                foreach (GauchoEffectSO effect in gaucho.data.effects)
-                    effect.Execute(Context, gaucho);
-                gaucho.activatedThisTurn = true;
+                if (effect.triggerEvent != gameEvent) continue;
+                if (effect.oncePerHand && gaucho.activatedThisTurn) continue;
+
+                bool triggered = effect.Execute(Context, gaucho);
+                if (triggered && effect.oncePerHand)
+                    gaucho.activatedThisTurn = true;
             }
+        }
     }
 
     public void OnRoundEnd_ResetGauchos()

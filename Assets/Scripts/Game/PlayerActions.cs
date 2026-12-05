@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class PlayerActions : MonoBehaviour
 {
@@ -8,34 +9,42 @@ public class PlayerActions : MonoBehaviour
     public event Action<Card> OnCardPlayed;
 
     private GameManager _gm;
+    private Camera _mainCamera;
     private bool _isPaused;
     private bool _isSwapMode;
     private CardDataSO _pendingSwapCard;
 
+    private void Awake()
+    {
+        _mainCamera = Camera.main;
+    }
+
     private void Start()
     {
         _gm = RunManager.Instance.GameManager;
-        RunManager.Instance.PauseManager.OnChangePause += OnPauseChanged;
+        if (RunManager.Instance != null && RunManager.Instance.PauseManager != null)
+            RunManager.Instance.PauseManager.OnChangePause += OnPauseChanged;
     }
 
     private void OnDisable()
     {
-        RunManager.Instance.PauseManager.OnChangePause -= OnPauseChanged;
+        if (RunManager.Instance != null && RunManager.Instance.PauseManager != null)
+            RunManager.Instance.PauseManager.OnChangePause -= OnPauseChanged;
     }
 
     private void Update()
     {
-        if (_gm == null) return;
-        if (_isPaused) return;
+        if (_gm == null || _isPaused) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         if (!Input.GetMouseButtonDown(0)) return;
 
-        Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 mousePos = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
         RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero);
 
         if (hit.collider == null) return;
         if (hit.collider.gameObject.layer != (int)Layers.Player) return;
         if (!hit.collider.TryGetComponent<CardView>(out var cardView)) return;
-        
+
         if (_isSwapMode)
         {
             ExecuteSwap(cardView.card);
@@ -55,6 +64,7 @@ public class PlayerActions : MonoBehaviour
     }
 
     public void AddCard(Card card) => playerHand.Add(card);
+
     public void ClearHand() => playerHand.Clear();
 
     public void ReplaceCard(Card oldCard, Card newCard)

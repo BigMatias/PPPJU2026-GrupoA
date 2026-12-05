@@ -50,6 +50,20 @@ public class ScoreManager : MonoBehaviour
         AudioEvents.RaisePlaySFX(_pointTickSound);
     }
 
+    public void MultiplyPoints(float mult)
+    {
+        _currentPoints *= mult;
+        OnScoreChanged?.Invoke(_currentPoints, _currentMult);
+        AudioEvents.RaisePlaySFX(_pointTickSound);
+    }
+
+    public void AddMult(float mult)
+    {
+        _currentMult += mult;
+        OnScoreChanged?.Invoke(_currentPoints, _currentMult);
+        AudioEvents.RaisePlaySFX(_multBumpSound);
+    }
+
     public void MultiplyMult(float mult)
     {
         _currentMult *= mult;

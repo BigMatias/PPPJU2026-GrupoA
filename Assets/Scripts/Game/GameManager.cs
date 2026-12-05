@@ -19,14 +19,17 @@ public class GameManager : MonoBehaviour
     [Header("Sounds")]
     [SerializeField] private AudioClip _roundWonSound;
     [SerializeField] private AudioClip _roundLostSound;
+
     public GameState CurrentState { get; private set; }
     public CallType CurrentCall { get; private set; } = CallType.None;
     public CallOwner CallOwner { get; private set; } = CallOwner.None;
 
     public TrucoState TrucoState => trucoManager.TrucoState;
-    public bool TrucoPlayedThisRound => trucoManager.TrucoPlayedThisRound;
     public EnvidoState EnvidoState => envidoManager.EnvidoState;
+
+    public bool TrucoPlayedThisRound => trucoManager.TrucoPlayedThisRound;
     public bool EnvidoResolved => envidoManager.EnvidoResolved;
+
     public int CurrentHandPoints => scoreManager.CurrentHandPoints;
     
     private int _handsPlayedThisRun = 0;
@@ -73,14 +76,12 @@ public class GameManager : MonoBehaviour
     public void StartNewHand()
     {
         CancelEnemyTurn();
-        RunManager.Instance.UpdateGameEvent(GameEvents.RoundStart);
-        CancelEnemyTurn();
         scoreManager.Reset();
 
         CurrentCall = CallType.None;
         CallOwner = CallOwner.None;
 
-        _playerIsDealer = UnityEngine.Random.value < runData.chanceToBeDealer;
+        _playerIsDealer = (_handsPlayedThisRun % 2) == 0;
         bool playerIsMano = !_playerIsDealer;
 
         trucoManager.ResetHand();
@@ -89,7 +90,10 @@ public class GameManager : MonoBehaviour
 
         hand.DealCards();
 
-        SetState(_playerIsDealer ? GameState.PlayerTurn : GameState.EnemyTurn);
+        RunManager.Instance.Gauchos.SetContext(hand: hand.InitialPlayerHand);
+        RunManager.Instance.UpdateGameEvent(GameEvents.RoundStart);
+
+        SetState(playerIsMano ? GameState.PlayerTurn : GameState.EnemyTurn);
 
         if (CurrentState == GameState.EnemyTurn)
             ScheduleEnemyTurn(1f);
@@ -106,21 +110,29 @@ public class GameManager : MonoBehaviour
 
     public void PlayerAccepts()
     {
-        if (CurrentState != GameState.PlayerTurn) return;
-        if (CurrentCall == CallType.Truco) trucoManager.PlayerAcceptsTruco();
-        else if (CurrentCall == CallType.Envido) envidoManager.PlayerAcceptsEnvido();
+        if (CurrentState != GameState.PlayerTurn)
+            return;
+        if (CurrentCall == CallType.Truco)
+            trucoManager.PlayerAcceptsTruco();
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.PlayerAcceptsEnvido();
     }
 
     public void PlayerDenies()
     {
-        if (CurrentState != GameState.PlayerTurn) return;
-        if (CurrentCall == CallType.Truco) trucoManager.PlayerDeniesTruco();
-        else if (CurrentCall == CallType.Envido) envidoManager.PlayerDeniesEnvido();
+        if (CurrentState != GameState.PlayerTurn)
+            return;
+        if (CurrentCall == CallType.Truco)
+            trucoManager.PlayerDeniesTruco();
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.PlayerDeniesEnvido();
     }
 
     public void PlayerFolds()
     {
-        if (CurrentState != GameState.PlayerTurn) return;
+        if (CurrentState != GameState.PlayerTurn)
+            return;
+
         uiConsole.Write("Me voy al mazo..", ConsoleOwner.Player);
         EndRound(false);
     }
@@ -133,14 +145,18 @@ public class GameManager : MonoBehaviour
 
     public void EnemyAccepts()
     {
-        if (CurrentCall == CallType.Truco) trucoManager.EnemyAcceptsTruco();
-        else if (CurrentCall == CallType.Envido) envidoManager.EnemyAcceptsEnvido();
+        if (CurrentCall == CallType.Truco)
+            trucoManager.EnemyAcceptsTruco();
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.EnemyAcceptsEnvido();
     }
 
     public void EnemyDenies()
     {
-        if (CurrentCall == CallType.Truco) trucoManager.EnemyDeniesTruco();
-        else if (CurrentCall == CallType.Envido) envidoManager.EnemyDeniesEnvido();
+        if (CurrentCall == CallType.Truco)
+            trucoManager.EnemyDeniesTruco();
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.EnemyDeniesEnvido();
     }
 
     public void EnemyFolds()
@@ -155,7 +171,6 @@ public class GameManager : MonoBehaviour
 
     public void EndRound(bool playerWon)
     {
-        RunManager.Instance.Gauchos.OnRoundEnd_ResetGauchos();
         CancelEnemyTurn();
         SetState(GameState.HandOver);
 
@@ -164,14 +179,27 @@ public class GameManager : MonoBehaviour
             uiConsole.Write("You won the hand", ConsoleOwner.Player);
             scoreManager.AddRoundWonPoints();
             AudioEvents.RaisePlaySFX(_roundWonSound);
+            if (TrucoState != TrucoState.None)
+                RunManager.Instance.UpdateGameEvent(GameEvents.WinTruco);
         }
         else
         {
             uiConsole.Write("The enemy won the hand", ConsoleOwner.Enemy);
             AudioEvents.RaisePlaySFX(_roundLostSound);
+            if (TrucoState != TrucoState.None)
+                RunManager.Instance.UpdateGameEvent(GameEvents.LoseTruco);
         }
 
+        RunManager.Instance.Gauchos.SetContext(
+            hand: hand.InitialPlayerHand,
+            wonLastRound: playerWon
+        );
+        RunManager.Instance.UpdateGameEvent(GameEvents.ScoreCalculation);
+        RunManager.Instance.UpdateGameEvent(GameEvents.RoundEnd);
+
         scoreManager.NotifyFinalScore();
+        RunManager.Instance.Gauchos.OnRoundEnd_ResetGauchos();
+
         _handsPlayedThisRun++;
         OnRoundEnd?.Invoke();
     }
@@ -188,7 +216,6 @@ public class GameManager : MonoBehaviour
 
     public void ResolveCallEnd()
     {
-    
         if (_stateBeforeCall == GameState.EnemyTurn)
         {
             CancelEnemyTurn();
@@ -208,10 +235,8 @@ public class GameManager : MonoBehaviour
         CallOwner = owner;
     }
 
-    public void SetStateBeforeCall(GameState state)
-    {
-        _stateBeforeCall = state;
-    }
+    public void SetStateBeforeCall(GameState state) => _stateBeforeCall = state;
+
     public void SetState(GameState state) => CurrentState = state;
     
 

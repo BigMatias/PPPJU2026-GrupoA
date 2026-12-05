@@ -14,12 +14,14 @@ public class EnemyAI : MonoBehaviour
     {
         if (gm.CurrentCall == CallType.Truco)
         {
-            RespondToTruco(gm); return;
+            RespondToTruco(gm);
+            return;
         }
 
         if (gm.CurrentCall == CallType.Envido)
         {
-            RespondToEnvido(gm); return;
+            RespondToEnvido(gm);
+            return;
         }
         TakeTurn(gm);
     }
@@ -48,12 +50,14 @@ public class EnemyAI : MonoBehaviour
 
         if (decision < 30)
         {
-            gm.EnemyFolds(); return;
+            gm.EnemyFolds();
+            return;
         }
 
         if (decision < 70)
         {
-            gm.EnemyAccepts(); return;
+            gm.EnemyAccepts();
+            return;
         }
 
         if (gm.TrucoState != TrucoState.ValeCuatro)
@@ -70,12 +74,14 @@ public class EnemyAI : MonoBehaviour
 
         if (decision < 30)
         {
-            gm.EnemyDenies(); return;
+            gm.EnemyDenies();
+            return;
         }
 
         if (decision < 70)
         {
-            gm.EnemyAccepts(); return;
+            gm.EnemyAccepts();
+            return;
         }
 
         EnvidoState raise = GetEnvidoRaise(gm.EnvidoState);
@@ -104,14 +110,18 @@ public class EnemyAI : MonoBehaviour
 
     private void PlayCard()
     {
-        if (enemyHand.Count == 0) 
-            return;
-        
-        Card card = enemyHand[0];
-        enemyHand.RemoveAt(0);
-        CardView view = card.cardGO.GetComponent<CardView>();
-        view.Flip(card);
-        view.SetSelected();
+        if (enemyHand.Count == 0) return;
+
+        int index = UnityEngine.Random.Range(0, enemyHand.Count);
+        Card card = enemyHand[index];
+        enemyHand.RemoveAt(index);
+
+        if (card.cardGO != null && card.cardGO.TryGetComponent(out CardView view))
+        {
+            view.ShowFront();
+            view.SetSelected();
+        }
+
         OnCardPlayed?.Invoke(card);
     }
 }

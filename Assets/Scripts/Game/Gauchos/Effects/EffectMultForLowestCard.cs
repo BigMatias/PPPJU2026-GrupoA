@@ -5,9 +5,9 @@ public class EffectMultForLowestCard : GauchoEffectSO // 7
 {
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        if (context.playedCard == null) return; 
+        if (context.playedCard == null) return false; 
         int lowestCard = 999999999;
 
         if (context.hand != null)                                       
@@ -18,10 +18,11 @@ public class EffectMultForLowestCard : GauchoEffectSO // 7
 
         if (context.playedCard.cardDataSO.value == lowestCard)
         {
-            context.mult *= _bonus;
+            context.scoreMng.MultiplyMult(_bonus);
             Debug.Log("Mult for lowest card effect was successful");
+            return true;
         }
-        else
-            Debug.Log("Card wasn't the lowest");
+
+        return false;
     }
 }

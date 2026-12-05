@@ -5,14 +5,15 @@ public class EffectPointsRoundLost : GauchoEffectSO // 5
 {
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
         if (!context.wonLastRound)
         {
-            context.points += _bonus;
+            context.scoreMng.AddPoints(_bonus);
             Debug.Log("Last round was lost, so added points to bonus");
+            return true;
         }
-        else
-            Debug.Log("Last round was won");
+
+        return false;
     }
 }

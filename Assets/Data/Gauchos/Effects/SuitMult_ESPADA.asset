@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1489c85cbb5c1d4e90a5b25af870789, type: 3}
   m_Name: SuitMult_ESPADA
   m_EditorClassIdentifier: Assembly-CSharp::EffectSuitMult
+  triggerEvent: 1
+  oncePerHand: 0
   _targetSuit: 3
   _bonus: 4

@@ -1,5 +1,6 @@
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CardView : MonoBehaviour
 {
@@ -12,9 +13,9 @@ public class CardView : MonoBehaviour
     public Card card;
     private SpriteRenderer _renderer;
     private SpriteRenderer outlineSR;
-    private bool isFlipped = false;
 
     private Color yellowColor = Color.yellow;
+    private int _baseSortingOrder;
 
     private Vector3 _initPos;
     private Vector3 _initSize;
@@ -25,6 +26,7 @@ public class CardView : MonoBehaviour
     private void Awake()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        _baseSortingOrder = _renderer.sortingOrder;
         CreateOutline();
     }
 
@@ -60,26 +62,25 @@ public class CardView : MonoBehaviour
     public void Setup(Card card)
     {
         this.card = card;
-        _renderer.sprite = card.cardDataSO.artwork;
-        outlineSR.sprite = card.cardDataSO.artwork; // Same sprite, yellow tint
+        _renderer.sortingOrder = _baseSortingOrder;
+        outlineSR.sortingOrder = _baseSortingOrder - 1;
+        ShowFront();
     }
 
-    public void Flip(Card card)
+    public void ShowFront()
     {
-        this.card = card;
-        if (!isFlipped)
-        {
-            _renderer.sprite = flippedCardImage;
-            outlineSR.sprite = flippedCardImage;
-            isFlipped = true;
-        }
-        else
-        {
-            _renderer.sprite = card.cardDataSO.artwork;
-            outlineSR.sprite = card.cardDataSO.artwork;
-            isFlipped = false;
-        }
+        if (card == null || card.cardDataSO == null) return;
+        _renderer.sprite = card.cardDataSO.artwork;
+        outlineSR.sprite = card.cardDataSO.artwork;
     }
+
+    public void ShowBack()
+    {
+        _renderer.sprite = flippedCardImage;
+        outlineSR.sprite = flippedCardImage;
+    }
+
+    public void SetInitialPosition(Vector3 pos) => _initPos = pos;
 
     public void SetSelected()
     {
@@ -93,6 +94,7 @@ public class CardView : MonoBehaviour
     private void OnMouseEnter()
     {
         // If the card is not the player's, do not show hover
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         if (gameObject.layer != (int)Layers.Player) return;
 
         SetOutline(true);
@@ -127,6 +129,8 @@ public class CardView : MonoBehaviour
     {
         transform.DOKill();
         transform.localScale = _tableSize;
+        _renderer.sortingOrder = _baseSortingOrder + 1;
+        outlineSR.sortingOrder = _baseSortingOrder;
         transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f).SetLink(gameObject);
     }
 
@@ -135,15 +139,7 @@ public class CardView : MonoBehaviour
         transform.DOKill();
         transform.localPosition = _initPos;
 
-        float duration = 0.25f;
-
-        float rand = Random.value;
-        Vector3 moveHor;
-        if (rand < 0.5f)
-            moveHor = new(0.2f, 0f, 0f);
-        else
-            moveHor = new(-0.2f, 0f, 0f);
-
-        transform.DOPunchPosition(moveHor, duration).SetLink(gameObject);
+        Vector3 moveHor = Random.value < 0.5f ? new(0.2f, 0f, 0f) : new(-0.2f, 0f, 0f);
+        transform.DOPunchPosition(moveHor, 0.25f).SetLink(gameObject);
     }
 }

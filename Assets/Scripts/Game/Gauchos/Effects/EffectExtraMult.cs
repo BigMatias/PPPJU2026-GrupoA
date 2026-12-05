@@ -5,9 +5,10 @@ public class EffectExtraMult : GauchoEffectSO // 6
 {
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        context.mult += _bonus;
+        context.scoreMng.AddMult(_bonus);
         Debug.Log("Added mult");
+        return true;
     }
 }
