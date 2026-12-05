@@ -22,8 +22,6 @@ public class EffectMultForLowestCard : GauchoEffectSO // 7
             Debug.Log("Mult for lowest card effect was successful");
             return true;
         }
-        else
-            Debug.Log("Card wasn't the lowest");
 
         return false;
     }

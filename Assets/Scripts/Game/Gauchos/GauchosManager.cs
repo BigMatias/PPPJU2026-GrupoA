@@ -27,7 +27,7 @@ public class GauchosManager : MonoBehaviour
         GauchoInstance newGaucho = new(gauchoSO);
         _activeGauchosList.Add(newGaucho);
         OnAddGaucho?.Invoke(newGaucho.data);
-        Debug.Log("Se agreg� " + newGaucho.data.name + " a los gauchos activos");
+        Debug.Log("Se agrego " + newGaucho.data.name + " a los gauchos activos");
     }
 
     public GauchoInstance GetActiveGaucho(GauchoInstance instance)
@@ -72,8 +72,8 @@ public class GauchosManager : MonoBehaviour
                 if (effect.triggerEvent != gameEvent) continue;
                 if (effect.oncePerHand && gaucho.activatedThisTurn) continue;
 
-                bool wasSuccessful = effect.Execute(Context, gaucho);
-                if (wasSuccessful && effect.oncePerHand)
+                bool triggered = effect.Execute(Context, gaucho);
+                if (triggered && effect.oncePerHand)
                     gaucho.activatedThisTurn = true;
             }
         }

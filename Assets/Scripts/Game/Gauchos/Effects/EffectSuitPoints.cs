@@ -25,8 +25,6 @@ public class EffectSuitPoints : GauchoEffectSO
             Debug.Log("Suit point effect was successful");
             return true;
         }
-        else
-            Debug.Log("Suits weren't equal");
 
         return false;
     }

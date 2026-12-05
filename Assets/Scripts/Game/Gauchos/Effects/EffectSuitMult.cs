@@ -16,8 +16,6 @@ public class EffectSuitMult : GauchoEffectSO // 2
             Debug.Log("Suit mult effect was successful");
             return true;
         }
-        else
-            Debug.Log("Suits weren't equal");
 
         return false;
     }

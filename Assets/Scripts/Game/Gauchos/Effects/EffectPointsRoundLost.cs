@@ -13,8 +13,6 @@ public class EffectPointsRoundLost : GauchoEffectSO // 5
             Debug.Log("Last round was lost, so added points to bonus");
             return true;
         }
-        else
-            Debug.Log("Last round was won");
 
         return false;
     }

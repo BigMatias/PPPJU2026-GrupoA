@@ -15,8 +15,6 @@ public class EffectRandomMult : GauchoEffectSO // 3
             Debug.Log("Random mult effect was successfull");
             return true;
         }
-        else
-            Debug.Log("Random was less than 0.75");
 
         return false;
     }
