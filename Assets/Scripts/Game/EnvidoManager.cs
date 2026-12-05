@@ -5,14 +5,14 @@ using UnityEngine;
 public class EnvidoManager : MonoBehaviour
 {
     public event Action OnEnemySingEnvido;
+    public event Action OnEnvidoResolved;    
 
     [SerializeField] private GameManager _gm;
     [SerializeField] private RunDataSO _runData;
     [SerializeField] private UIConsole _uiConsole;
     [SerializeField] private ScoreManager _scoreManager;
-    [SerializeField] private PlayerActions _playerActions;
-    [SerializeField] private EnemyAI _enemyAI;
-    
+    [SerializeField] private Hand _hand;
+
     [Header("Envido Sounds")]
     [SerializeField] private AudioClip _envidoSound;
     [SerializeField] private AudioClip _realEnvidoSound;
@@ -21,7 +21,7 @@ public class EnvidoManager : MonoBehaviour
     [SerializeField] private AudioClip _denySound;
     [SerializeField] private AudioClip _envidoWinSound;
     [SerializeField] private AudioClip _envidoLoseSound;
-    public event Action OnEnvidoResolved;    
+
     public EnvidoState EnvidoState { get; private set; } = EnvidoState.None;
     public bool EnvidoResolved { get; private set; } = false;
 
@@ -35,7 +35,7 @@ public class EnvidoManager : MonoBehaviour
 
     private bool IsValidRaise(EnvidoState current, EnvidoState next)
     {
-        bool result = next switch
+        return next switch
         {
             EnvidoState.Envido => current == EnvidoState.None,
             EnvidoState.EnvidoEnvido => current == EnvidoState.Envido,
@@ -43,7 +43,6 @@ public class EnvidoManager : MonoBehaviour
             EnvidoState.FaltaEnvido => current != EnvidoState.FaltaEnvido,
             _ => false
         };
-        return result;
     }
 
     private string GetMessage(EnvidoState current, EnvidoState type)
@@ -128,8 +127,8 @@ public class EnvidoManager : MonoBehaviour
 
     private void AcceptEnvido()
     {
-        int playerPoints = CalculateEnvido(_playerActions.playerHand);
-        int enemyPoints = CalculateEnvido(_enemyAI.enemyHand);
+        int playerPoints = CalculateEnvido(_hand.InitialPlayerHand);
+        int enemyPoints = CalculateEnvido(_hand.InitialEnemyHand);
 
         _uiConsole.Write($"Your points: {playerPoints}", ConsoleOwner.Player);
         _uiConsole.Write($"Enemy points: {enemyPoints}", ConsoleOwner.Enemy);
@@ -139,11 +138,13 @@ public class EnvidoManager : MonoBehaviour
             _uiConsole.Write("You win!", ConsoleOwner.Player);
             _scoreManager.AddPoints(GetEnvidoPoints());
             AudioEvents.RaisePlaySFX(_envidoWinSound);
+            RunManager.Instance.UpdateGameEvent(GameEvents.WinEnvido);
         }
         else
         {
             _uiConsole.Write("Enemy wins!", ConsoleOwner.Enemy);
             AudioEvents.RaisePlaySFX(_envidoLoseSound);
+            RunManager.Instance.UpdateGameEvent(GameEvents.LoseEnvido);
         }
 
         ResolveEnvido();
@@ -152,7 +153,13 @@ public class EnvidoManager : MonoBehaviour
     private void DenyEnvido()
     {
         if (_gm.CallOwner == CallOwner.Player)
+        {
             _scoreManager.AddPoints(GetEnvidoDeniedPoints());
+            RunManager.Instance.UpdateGameEvent(GameEvents.WinEnvido);
+        }
+        else
+            RunManager.Instance.UpdateGameEvent(GameEvents.LoseEnvido);
+       
         ResolveEnvido();
     }
 
@@ -197,7 +204,7 @@ public class EnvidoManager : MonoBehaviour
                 }
 
         if (maxEnvido == 0)
-            foreach (var card in hand)
+            foreach (Card card in hand)
             {
                 int v = GetEnvidoValue(card.cardDataSO.value);
                 if (v > maxEnvido) maxEnvido = v;
