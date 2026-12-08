@@ -1,9 +1,12 @@
 using DG.Tweening;
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class CardView : MonoBehaviour
+public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
+    public event Action<CardView> OnCardClicked;
+
     [SerializeField] private Sprite flippedCardImage;
     [SerializeField] private float _maxIncreaseInSize = 1.3f;
     [SerializeField] private float _time = 0.5f;
@@ -91,20 +94,26 @@ public class CardView : MonoBehaviour
         SetOffParticles();
     }
 
-    private void OnMouseEnter()
+    public void OnPointerEnter(PointerEventData eventData)
     {
-        // If the card is not the player's, do not show hover
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         if (gameObject.layer != (int)Layers.Player) return;
 
         SetOutline(true);
         OnCardPointed_ChangeSize(true);
     }
 
-    private void OnMouseExit()
+    public void OnPointerExit(PointerEventData eventData)
     {
         SetOutline(false);
         OnCardPointed_ChangeSize(false);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (gameObject.layer != (int)Layers.Player) return;
+
+        OnCardClicked?.Invoke(this);
     }
 
     private void SetOutline(bool visible)
@@ -139,7 +148,7 @@ public class CardView : MonoBehaviour
         transform.DOKill();
         transform.localPosition = _initPos;
 
-        Vector3 moveHor = Random.value < 0.5f ? new(0.2f, 0f, 0f) : new(-0.2f, 0f, 0f);
+        Vector3 moveHor = UnityEngine.Random.value < 0.5f ? new(0.2f, 0f, 0f) : new(-0.2f, 0f, 0f);
         transform.DOPunchPosition(moveHor, 0.25f).SetLink(gameObject);
     }
 }
