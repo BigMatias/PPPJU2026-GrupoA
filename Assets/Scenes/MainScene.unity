@@ -1666,6 +1666,7 @@ GameObject:
   m_Component:
   - component: {fileID: 192031333}
   - component: {fileID: 192031332}
+  - component: {fileID: 192031334}
   m_Layer: 0
   m_Name: Volume
   m_TagString: Untagged
@@ -1689,7 +1690,7 @@ MonoBehaviour:
   priority: 1
   blendDistance: 112.7
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: eec5f9584842f644babdb7068124fe0d, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 88ee46211e3d21d40bbf1392a63cbe25, type: 2}
 --- !u!4 &192031333
 Transform:
   m_ObjectHideFlags: 0
@@ -1705,6 +1706,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &192031334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 192031331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88a0a88537f49eb428cbc65832d9275f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PostProcessManager
+  _maxIntensityBloom: 5
+  _repetitionsBloom: 1
+  _durationBloom: 1
+  _maxIntensityCA: 0.8
+  _repetitionsCA: 2
+  _durationCA: 0.15
 --- !u!224 &211675889 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3490663239797383697, guid: 431ee2064f87e71f39db330904c9f2b7, type: 3}

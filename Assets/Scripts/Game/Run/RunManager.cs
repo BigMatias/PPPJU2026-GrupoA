@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /* ----- FACU -----
@@ -12,6 +13,8 @@ using UnityEngine;
 public class RunManager : MonoBehaviour
 {
     public static RunManager Instance;
+
+    public event Action<bool> OnCardsResolved; // true: gano el player ; false: gano el enemy ; Sirve para activar el PostProcess en PPManager
 
     public GauchoContext GauchoContext { get; private set; }
     public GameEvents GameEvent { get; private set; }
@@ -53,4 +56,6 @@ public class RunManager : MonoBehaviour
         GameEvent = gameEvent;
         Gauchos.Trigger(GameEvent);
     }
+
+    public void OnHandResolved(bool hasPlayerWon) => OnCardsResolved?.Invoke(hasPlayerWon);
 }

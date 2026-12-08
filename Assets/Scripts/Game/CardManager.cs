@@ -149,11 +149,13 @@ public class CardManager : MonoBehaviour
         {
             result = RoundWon.Player;
             winningCard = _playerCardPlayed;
+            RunManager.Instance.OnHandResolved(true);
         }
         else if (enemyStrength > playerStrength)
         {
             result = RoundWon.Enemy;
             winningCard = _enemyCardPlayed;
+            RunManager.Instance.OnHandResolved(false);
         }
         else
             result = RoundWon.Tie;
