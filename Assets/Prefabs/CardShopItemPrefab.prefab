@@ -541,7 +541,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5371361218362991470}
-  - component: {fileID: 6575000828878136233}
   - component: {fileID: 2197067490483815183}
   m_Layer: 5
   m_Name: CardShopItemPrefab
@@ -573,18 +572,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 260}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &6575000828878136233
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3568502411683666396}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cce1639e3a5a296418adc0c462f72427, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShopCardItem
 --- !u!114 &2197067490483815183
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(GauchosManager), typeof(ShopManager), typeof(MoneySystem))]
-[RequireComponent(typeof(RoundManager), typeof(ScoreManager), typeof(GameManager))]
-[RequireComponent(typeof(TrucoManager), typeof(EnvidoManager), typeof(PauseManager))]
 public class RunManager : MonoBehaviour
 {
     [SerializeField] private Deck _deck;

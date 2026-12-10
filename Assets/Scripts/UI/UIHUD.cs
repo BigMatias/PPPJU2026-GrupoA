@@ -4,6 +4,8 @@ using UnityEngine.UI;
 public class UIHUD : MonoBehaviour
 {
     [SerializeField] private GameManager _gm;
+    [SerializeField] private TrucoManager _trucoManager;
+    [SerializeField] private EnvidoManager _envidoManager;
 
     [Header("Truco")]
     [SerializeField] private Button _trucoButton;
@@ -80,9 +82,9 @@ public class UIHUD : MonoBehaviour
 
         bool showEnvidoOptions = _envidoMenuOpen || enemyEnvidoPending;
 
-        _trucoButton.gameObject.SetActive(!showEnvidoOptions && _gm.CanSingTruco(CallOwner.Player));
-        _retrucoButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Truco && _gm.CanRaiseTruco(CallOwner.Player));
-        _valeCuatroButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Retruco && _gm.CanRaiseTruco(CallOwner.Player));
+        _trucoButton.gameObject.SetActive(!showEnvidoOptions && _trucoManager.CanSing(CallOwner.Player));
+        _retrucoButton.gameObject.SetActive(_trucoManager.TrucoState == TrucoState.Truco && _trucoManager.CanRaise(CallOwner.Player));
+        _valeCuatroButton.gameObject.SetActive(_trucoManager.TrucoState == TrucoState.Retruco && _trucoManager.CanRaise(CallOwner.Player));
 
         _envidoButton.gameObject.SetActive(!showEnvidoOptions && CanSingAnyEnvido());
         _envidoEnvidoButton.gameObject.SetActive(showEnvidoOptions && CanSingPlayerEnvido(GetEnvidoButtonType()));
@@ -90,13 +92,13 @@ public class UIHUD : MonoBehaviour
         _faltaEnvidoButton.gameObject.SetActive(showEnvidoOptions && CanSingPlayerEnvido(EnvidoState.FaltaEnvido));
         _backButton.gameObject.SetActive(_envidoMenuOpen);
 
-        _mazoButton.gameObject.SetActive(_gm.CanFold() && !_envidoMenuOpen && !enemyTrucoPending);
+        _mazoButton.gameObject.SetActive(_gm.CanAct(CallOwner.Player) && !_envidoMenuOpen && !enemyTrucoPending);
         _panelAcceptDeny.SetActive(_gm.CanRespondToCall(CallOwner.Player));
     }
 
     private void OnPauseChanged(bool isPaused) => Refresh();
 
-    private bool CanSingPlayerEnvido(EnvidoState type) => _gm.CanSingEnvido(CallOwner.Player, type);
+    private bool CanSingPlayerEnvido(EnvidoState type) => _envidoManager.CanSing(CallOwner.Player, type);
 
     private bool CanSingAnyEnvido() =>
         CanSingPlayerEnvido(GetEnvidoButtonType()) ||
@@ -104,11 +106,11 @@ public class UIHUD : MonoBehaviour
         CanSingPlayerEnvido(EnvidoState.FaltaEnvido);
 
     private EnvidoState GetEnvidoButtonType() =>
-        _gm.EnvidoState == EnvidoState.Envido ? EnvidoState.EnvidoEnvido : EnvidoState.Envido;
+        _envidoManager.EnvidoState == EnvidoState.Envido ? EnvidoState.EnvidoEnvido : EnvidoState.Envido;
 
-    private void TrucoClicked() => _gm.PlayerSingsTruco();
+    private void TrucoClicked() => _trucoManager.Sing(CallOwner.Player);
 
-    private void RaiseTrucoClicked() => _gm.PlayerRaisesTruco();
+    private void RaiseTrucoClicked() => _trucoManager.Raise(CallOwner.Player);
 
     private void EnvidoClicked()
     {
@@ -129,13 +131,13 @@ public class UIHUD : MonoBehaviour
     private void SingEnvido(EnvidoState type)
     {
         _envidoMenuOpen = false;
-        _gm.PlayerSingsEnvido(type);
+        _envidoManager.Sing(CallOwner.Player, type);
         Refresh();
     }
 
-    private void MazoClicked() => _gm.PlayerFolds();
+    private void MazoClicked() => _gm.Fold(CallOwner.Player);
 
-    private void AcceptClicked() => _gm.PlayerAccepts();
+    private void AcceptClicked() => _gm.AcceptCall(CallOwner.Player);
 
-    private void DenyClicked() => _gm.PlayerDenies();
+    private void DenyClicked() => _gm.DenyCall(CallOwner.Player);
 }

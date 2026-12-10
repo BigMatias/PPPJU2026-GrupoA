@@ -9,7 +9,9 @@ public class UiShopItem : MonoBehaviour
     [SerializeField] private TMP_Text _textName;
 
     private Button _btnBuy;
-    private ShopItem _shopItem;
+    private ShopManager _shopManager;
+
+    public GauchoDataSO Data { get; private set; }
 
     private void Awake()
     {
@@ -22,13 +24,14 @@ public class UiShopItem : MonoBehaviour
         _btnBuy.onClick.RemoveListener(ButtonClicked);
     }
 
-    public void Setup(GauchoDataSO data, ShopItem shopItem)
+    public void Setup(ShopManager shopManager, GauchoDataSO data)
     {
-        _shopItem = shopItem;
+        _shopManager = shopManager;
+        Data = data;
         _btnBuy.image.sprite = data.sprite;
         _textCost.text = "$" + data.cost;
         _textName.text = data.name;
     }
 
-    private void ButtonClicked() => _shopItem.Buy();
+    private void ButtonClicked() => _shopManager.BuyGaucho(this);
 }

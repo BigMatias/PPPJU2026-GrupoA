@@ -60,12 +60,6 @@ public class UiMainMenuButtons : MonoBehaviour
 
     private void ContinueGame()
     {
-        if (!SaveManager.HasValidSave())
-        {
-            continueBtn.interactable = false;
-            return;
-        }
-
         SaveManager.ContinueRequested = true;
         SceneManager.LoadScene(gameScene);
     }

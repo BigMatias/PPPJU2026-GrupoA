@@ -9,7 +9,9 @@ public class UIShopCardItem : MonoBehaviour
     [SerializeField] private TMP_Text _textCost;
     [SerializeField] private Button _btnBuy;
 
-    private ShopCardItem _shopCardItem;
+    private ShopManager _shopManager;
+
+    public CardDataSO Data { get; private set; }
 
     private void Awake()
     {
@@ -21,13 +23,14 @@ public class UIShopCardItem : MonoBehaviour
         _btnBuy.onClick.RemoveListener(OnBuyClicked);
     }
 
-    public void Setup(CardDataSO data, int cost, ShopCardItem shopCardItem)
+    public void Setup(ShopManager shopManager, CardDataSO data, int cost)
     {
-        _shopCardItem = shopCardItem;
+        _shopManager = shopManager;
+        Data = data;
         _cardImage.sprite = data.artwork;
         _textName.text = data.name.Replace("CardDataSO", "");
         _textCost.text = "$" + cost;
     }
 
-    private void OnBuyClicked() => _shopCardItem.Buy();
+    private void OnBuyClicked() => _shopManager.BuyCard(this);
 }

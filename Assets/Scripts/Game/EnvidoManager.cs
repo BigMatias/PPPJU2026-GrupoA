@@ -4,6 +4,8 @@ using UnityEngine;
 public class EnvidoManager : MonoBehaviour
 {
     [SerializeField] private GameManager _gm;
+    [SerializeField] private TrucoManager _trucoManager;
+    [SerializeField] private CardManager _cardManager;
     [SerializeField] private UIConsole _uiConsole;
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private GauchosManager _gauchosManager;
@@ -29,10 +31,10 @@ public class EnvidoManager : MonoBehaviour
 
     public bool CanSing(CallOwner owner, EnvidoState type)
     {
-        if (!_gm.CanAct(owner) || EnvidoResolved || !_gm.IsFirstRound())
+        if (!_gm.CanAct(owner) || EnvidoResolved || !_cardManager.IsFirstRound())
             return false;
 
-        bool freeToSing = _gm.CurrentCall == CallType.None && _gm.TrucoState == TrucoState.None;
+        bool freeToSing = _gm.CurrentCall == CallType.None && _trucoManager.TrucoState == TrucoState.None;
         bool raisingRival = _gm.CurrentCall == CallType.Envido && _gm.CallOwner != owner;
         return (freeToSing || raisingRival || IsEnvidoFirst(owner)) && IsValidRaise(EnvidoState, type);
     }
@@ -111,7 +113,7 @@ public class EnvidoManager : MonoBehaviour
     }
 
     private bool IsEnvidoFirst(CallOwner owner) =>
-        _gm.CurrentCall == CallType.Truco && _gm.CallOwner != owner && _gm.TrucoState == TrucoState.Truco;
+        _gm.CurrentCall == CallType.Truco && _gm.CallOwner != owner && _trucoManager.TrucoState == TrucoState.Truco;
 
     private bool IsValidRaise(EnvidoState current, EnvidoState next)
     {

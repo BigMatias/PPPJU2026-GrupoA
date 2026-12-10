@@ -2,7 +2,10 @@ using UnityEngine;
 
 public class EnemyAI : MonoBehaviour
 {
+    [SerializeField] private GameManager _gm;
     [SerializeField] private Hand _hand;
+    [SerializeField] private TrucoManager _trucoManager;
+    [SerializeField] private EnvidoManager _envidoManager;
 
     [Header("Turn decisions (0-100)")]
     [SerializeField] private int _playCardChance = 40;
@@ -14,63 +17,63 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private int _acceptThreshold = 70;
     [SerializeField] private int _envidoFirstChance = 30;
 
-    public void TakeAction(GameManager gm)
+    public void TakeAction()
     {
-        if (gm.HasPendingCall(CallType.Truco, CallOwner.Player))
-            RespondToTruco(gm);
-        else if (gm.HasPendingCall(CallType.Envido, CallOwner.Player))
-            RespondToEnvido(gm);
+        if (_gm.HasPendingCall(CallType.Truco, CallOwner.Player))
+            RespondToTruco();
+        else if (_gm.HasPendingCall(CallType.Envido, CallOwner.Player))
+            RespondToEnvido();
         else
-            TakeTurn(gm);
+            TakeTurn();
     }
 
-    private void TakeTurn(GameManager gm)
+    private void TakeTurn()
     {
         int decision = Random.Range(0, 100);
 
         if (decision < _playCardChance)
-            PlayCard(gm);
-        else if (decision < _singTrucoThreshold && gm.CanSingTruco(CallOwner.Enemy))
-            gm.EnemySingsTruco();
-        else if (decision < _singEnvidoThreshold && gm.CanSingEnvido(CallOwner.Enemy, EnvidoState.Envido))
-            SingEnvido(gm);
+            PlayCard();
+        else if (decision < _singTrucoThreshold && _trucoManager.CanSing(CallOwner.Enemy))
+            _trucoManager.Sing(CallOwner.Enemy);
+        else if (decision < _singEnvidoThreshold && _envidoManager.CanSing(CallOwner.Enemy, EnvidoState.Envido))
+            SingEnvido();
         else
-            PlayCard(gm);
+            PlayCard();
     }
 
-    private void RespondToTruco(GameManager gm)
+    private void RespondToTruco()
     {
-        if (Random.Range(0, 100) < _envidoFirstChance && gm.CanSingEnvido(CallOwner.Enemy, EnvidoState.Envido))
+        if (Random.Range(0, 100) < _envidoFirstChance && _envidoManager.CanSing(CallOwner.Enemy, EnvidoState.Envido))
         {
-            SingEnvido(gm);
+            SingEnvido();
             return;
         }
 
         int decision = Random.Range(0, 100);
 
         if (decision < _rejectChance)
-            gm.EnemyFolds();
-        else if (decision >= _acceptThreshold && gm.CanRaiseTruco(CallOwner.Enemy))
-            gm.EnemyRaisesTruco();
+            _gm.Fold(CallOwner.Enemy);
+        else if (decision >= _acceptThreshold && _trucoManager.CanRaise(CallOwner.Enemy))
+            _trucoManager.Raise(CallOwner.Enemy);
         else
-            gm.EnemyAccepts();
+            _gm.AcceptCall(CallOwner.Enemy);
     }
 
-    private void RespondToEnvido(GameManager gm)
+    private void RespondToEnvido()
     {
         int decision = Random.Range(0, 100);
 
         if (decision < _rejectChance)
         {
-            gm.EnemyDenies();
+            _gm.DenyCall(CallOwner.Enemy);
             return;
         }
 
-        EnvidoState raise = GetEnvidoRaise(gm.EnvidoState);
-        if (decision >= _acceptThreshold && gm.CanSingEnvido(CallOwner.Enemy, raise))
-            gm.EnemySingsEnvido(raise);
+        EnvidoState raise = GetEnvidoRaise(_envidoManager.EnvidoState);
+        if (decision >= _acceptThreshold && _envidoManager.CanSing(CallOwner.Enemy, raise))
+            _envidoManager.Sing(CallOwner.Enemy, raise);
         else
-            gm.EnemyAccepts();
+            _gm.AcceptCall(CallOwner.Enemy);
     }
 
     private EnvidoState GetEnvidoRaise(EnvidoState current) => current switch
@@ -81,18 +84,18 @@ public class EnemyAI : MonoBehaviour
         _ => EnvidoState.None
     };
 
-    private void SingEnvido(GameManager gm)
+    private void SingEnvido()
     {
         EnvidoState[] options = { EnvidoState.Envido, EnvidoState.RealEnvido, EnvidoState.FaltaEnvido };
-        gm.EnemySingsEnvido(options[Random.Range(0, options.Length)]);
+        _envidoManager.Sing(CallOwner.Enemy, options[Random.Range(0, options.Length)]);
     }
 
-    private void PlayCard(GameManager gm)
+    private void PlayCard()
     {
         if (_hand.EnemyHand.Count == 0)
             return;
 
         Card card = _hand.EnemyHand[Random.Range(0, _hand.EnemyHand.Count)];
-        gm.EnemyPlaysCard(card);
+        _gm.EnemyPlaysCard(card);
     }
 }

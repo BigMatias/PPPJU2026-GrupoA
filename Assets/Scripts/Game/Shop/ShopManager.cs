@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class ShopManager : MonoBehaviour
 {
@@ -12,7 +11,6 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private Deck _deck;
 
     [Header("Gaucho Settings")]
-    [FormerlySerializedAs("_gauchossSectionParent")]
     [SerializeField] private Transform _gauchosSectionParent;
     [SerializeField] private int _gauchoSlots = 3;
     [SerializeField] private int _rerollCost = 5;
@@ -25,8 +23,8 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private List<CardDataSO> _cardsPool = new();
     [SerializeField] private GameObject _cardShopItemPrefab;
 
-    private readonly List<ShopGauchoSlot> _showingGauchos = new();
-    private readonly List<CardShopSlot> _showingCards = new();
+    private readonly List<UiShopItem> _showingGauchos = new();
+    private readonly List<UIShopCardItem> _showingCards = new();
 
     public CardDataSO FindCard(string id) => _cardsPool.Find(card => card.name == id);
     public GauchoDataSO FindGaucho(string id) => _gauchosPool.Find(gaucho => gaucho.name == id);
@@ -39,12 +37,12 @@ public class ShopManager : MonoBehaviour
 
     public void CloseShop()
     {
-        foreach (ShopGauchoSlot slot in _showingGauchos)
-            if (slot.go != null) Destroy(slot.go);
+        foreach (UiShopItem item in _showingGauchos)
+            Destroy(item.gameObject);
         _showingGauchos.Clear();
 
-        foreach (CardShopSlot slot in _showingCards)
-            if (slot.go != null) Destroy(slot.go);
+        foreach (UIShopCardItem item in _showingCards)
+            Destroy(item.gameObject);
         _showingCards.Clear();
     }
 
@@ -57,34 +55,44 @@ public class ShopManager : MonoBehaviour
         FillShop();
     }
 
-    public void BuyGaucho(ShopGauchoSlot slot)
+    public void BuyGaucho(UiShopItem item)
     {
-        if (!_showingGauchos.Contains(slot) || !_gauchosManager.CanAddGaucho)
+        if (!_showingGauchos.Contains(item) || !_gauchosManager.CanAddGaucho)
             return;
 
-        if (!_moneySystem.TrySpend(slot.data.cost))
+        if (!_moneySystem.TrySpend(item.Data.cost))
             return;
 
-        _gauchosManager.AddGaucho(slot.data);
-        RemoveSlot(_showingGauchos, slot, slot.go);
+        _gauchosManager.AddGaucho(item.Data);
+        _showingGauchos.Remove(item);
+        Destroy(item.gameObject);
     }
 
-    public void BuyCard(CardShopSlot slot)
+    public void BuyCard(UIShopCardItem item)
     {
-        if (!_showingCards.Contains(slot) || !_moneySystem.TrySpend(slot.cost))
+        if (!_showingCards.Contains(item) || !_moneySystem.TrySpend(_baseCardCost))
             return;
 
-        _deck.AddCard(slot.data);
-        RemoveSlot(_showingCards, slot, slot.go);
+        _deck.AddCard(item.Data);
+        _showingCards.Remove(item);
+        Destroy(item.gameObject);
     }
 
     private void FillShop()
     {
         foreach (GauchoDataSO gaucho in PickRandom(_gauchosPool, _gauchoSlots))
-            ShowGaucho(gaucho);
+        {
+            UiShopItem item = Instantiate(gaucho.prefabShop, _gauchosSectionParent).GetComponent<UiShopItem>();
+            item.Setup(this, gaucho);
+            _showingGauchos.Add(item);
+        }
 
         foreach (CardDataSO card in PickRandom(_cardsPool, _cardSlots))
-            ShowCard(card);
+        {
+            UIShopCardItem item = Instantiate(_cardShopItemPrefab, _cardsSectionParent).GetComponent<UIShopCardItem>();
+            item.Setup(this, card, _baseCardCost);
+            _showingCards.Add(item);
+        }
     }
 
     private List<T> PickRandom<T>(List<T> pool, int amount)
@@ -98,34 +106,5 @@ public class ShopManager : MonoBehaviour
             available.RemoveAt(rand);
         }
         return picked;
-    }
-
-    private void ShowGaucho(GauchoDataSO gaucho)
-    {
-        GameObject go = Instantiate(gaucho.prefabShop, _gauchosSectionParent);
-        ShopGauchoSlot slot = new() { data = gaucho, go = go };
-        _showingGauchos.Add(slot);
-
-        ShopItem shopItem = go.GetComponent<ShopItem>();
-        shopItem.Setup(this, slot);
-        go.GetComponent<UiShopItem>().Setup(gaucho, shopItem);
-    }
-
-    private void ShowCard(CardDataSO cardData)
-    {
-        GameObject go = Instantiate(_cardShopItemPrefab, _cardsSectionParent);
-        CardShopSlot slot = new() { data = cardData, go = go, cost = _baseCardCost };
-        _showingCards.Add(slot);
-
-        ShopCardItem shopCardItem = go.GetComponent<ShopCardItem>();
-        shopCardItem.Setup(this, slot);
-        go.GetComponent<UIShopCardItem>().Setup(cardData, _baseCardCost, shopCardItem);
-    }
-
-    private void RemoveSlot<T>(List<T> slots, T slot, GameObject go)
-    {
-        slots.Remove(slot);
-        if (go != null)
-            Destroy(go);
     }
 }
