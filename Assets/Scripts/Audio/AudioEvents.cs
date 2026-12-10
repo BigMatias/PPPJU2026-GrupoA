@@ -1,21 +1,16 @@
 using System;
 using UnityEngine;
+
 public static class AudioEvents
 {
-    // ── Music ────────────────────────────────────────────────
     public static event Action<AudioClip> OnPlayMusic;
     public static event Action OnStopMusic;
-    // ── SFX ──────────────────────────────────────────────────
     public static event Action<AudioClip> OnPlaySFX;
     public static event Action<AudioClip> OnPlayLoopedSFX;
     public static event Action OnStopLoopedSFX;
-    // ── UI ───────────────────────────────────────────────────
     public static event Action<AudioClip> OnPlayUI;
-
-    // ── Global ───────────────────────────────────────────────
     public static event Action OnStopAll;
 
-    // ── helpers ─────────────────────────────────────────
     public static void RaisePlayMusic(AudioClip clip) => OnPlayMusic?.Invoke(clip);
     public static void RaiseStopMusic() => OnStopMusic?.Invoke();
     public static void RaisePlaySFX(AudioClip clip) => OnPlaySFX?.Invoke(clip);

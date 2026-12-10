@@ -1,39 +1,32 @@
-using System;
 using UnityEngine;
 
 public class MoneySystem : MonoBehaviour
 {
-    public event Action OnUpdateMoney;
-
     [SerializeField] private MoneyDataSO _data;
 
-    private int _currentMoney = 0;
-    public int CurrentMoney => _currentMoney;
-
-    private void Start()
-    {
-        _currentMoney = 0;
-    }
+    public int CurrentMoney { get; private set; }
 
     public void AddMoneyForWinningRound(int extraHands)
     {
         int calculation = _data.moneyForRound + (_data.moneyForRound * extraHands);
         int interest = calculation / _data.moneyNeededForInterest;
-
-        _currentMoney += calculation + interest;
-
-        OnUpdateMoney?.Invoke();
+        AddMoney(calculation + interest);
     }
 
-    public void AddMoney(int money)
+    public void AddMoney(int money) => SetMoney(CurrentMoney + money);
+
+    public bool TrySpend(int amount)
     {
-        _currentMoney += money;
-        OnUpdateMoney?.Invoke();
+        if (amount > CurrentMoney)
+            return false;
+
+        SetMoney(CurrentMoney - amount);
+        return true;
     }
 
-    public void SubstractMoney(int moneyToSubstract)
+    public void SetMoney(int money)
     {
-        _currentMoney -= moneyToSubstract;
-        OnUpdateMoney?.Invoke();
+        CurrentMoney = money;
+        GameplayEvents.RaiseMoneyChanged(CurrentMoney);
     }
 }

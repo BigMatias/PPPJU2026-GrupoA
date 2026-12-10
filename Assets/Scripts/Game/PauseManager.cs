@@ -1,21 +1,26 @@
-using System;
 using UnityEngine;
 
 public class PauseManager : MonoBehaviour
 {
-    public event Action<bool> OnChangePause; // IsPause
+    public bool IsPaused { get; private set; }
 
-    private bool _isPause;
-
-    private void Start()
+    private void Awake()
     {
-        _isPause = false;
-        OnChangePause?.Invoke(_isPause);
+        Time.timeScale = 1f;
     }
 
-    public void ChangePause()
+    private void OnDestroy()
     {
-        _isPause = !_isPause;
-        OnChangePause?.Invoke(_isPause);
+        Time.timeScale = 1f;
+    }
+
+    public void SetPaused(bool isPaused)
+    {
+        if (IsPaused == isPaused)
+            return;
+
+        IsPaused = isPaused;
+        Time.timeScale = isPaused ? 0f : 1f;
+        GameplayEvents.RaisePauseChanged(isPaused);
     }
 }

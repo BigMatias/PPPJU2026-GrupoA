@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
+[RequireComponent(typeof(Volume))]
 public class PostProcessManager : MonoBehaviour
 {
     [Header("Settings for Bloom")]
@@ -18,94 +19,61 @@ public class PostProcessManager : MonoBehaviour
     private Bloom _bloom;
     private ChromaticAberration _chromaticAberration;
 
-    private Volume _vol;
-
-    private IEnumerator _coroutineBloom;
-    private IEnumerator _coroutineCA;
+    private Coroutine _coroutineBloom;
+    private Coroutine _coroutineCA;
 
     private void Awake()
     {
-        _vol = GetComponent<Volume>();
-        _vol.profile.TryGet(out _bloom);
-        _vol.profile.TryGet(out _chromaticAberration);
+        Volume volume = GetComponent<Volume>();
+        volume.profile.TryGet(out _bloom);
+        volume.profile.TryGet(out _chromaticAberration);
     }
 
     private void OnEnable()
     {
-        RunManager.Instance.OnCardsResolved += OnCardsResolved_ActivateEffect;
+        GameplayEvents.OnCardRoundResolved += OnCardRoundResolved;
     }
 
     private void OnDisable()
     {
-        RunManager.Instance.OnCardsResolved -= OnCardsResolved_ActivateEffect;
+        GameplayEvents.OnCardRoundResolved -= OnCardRoundResolved;
         StopAllCoroutines();
     }
 
-    private IEnumerator ActivatingBloom()
+    private void OnCardRoundResolved(RoundWon result)
     {
-        float duration = _durationBloom / 2;
-        for (int i = 0; i < _repetitionsBloom; i++)
-        {
-            float clock = 0.0f;
-            while (clock < duration) // Increase effect
-            {
-                clock += Time.deltaTime;
-                _bloom.intensity.Override(clock / duration * _maxIntensityBloom);
-                yield return null;
-            }
-            while (clock > 0) // Decrease effect
-            {
-                clock -= Time.deltaTime;
-                _bloom.intensity.Override(clock / duration * _maxIntensityBloom);
-                yield return null;
-            }
-        }
-
-        _coroutineBloom = null;
-        yield return null;
-    }
-
-    private IEnumerator ActivatingCA()
-    {
-        float duration = _durationCA / 2;
-        for (int i = 0; i < _repetitionsCA; i++)
-        {
-            float clock = 0.0f;
-            while (clock < duration) // Increase effect
-            {
-                clock += Time.deltaTime;
-                _chromaticAberration.intensity.Override(clock / duration * _maxIntensityCA);
-                yield return null;
-            }
-            while (clock > 0) // Decrease effect
-            {
-                clock -= Time.deltaTime;
-                _chromaticAberration.intensity.Override(clock / duration * _maxIntensityCA);
-                yield return null;
-            }
-        }
-
-        _coroutineCA = null;
-        yield return null;
-    }
-
-    private void OnCardsResolved_ActivateEffect(bool hasPlayerWon)
-    {
-        if (hasPlayerWon)
+        if (result == RoundWon.Player)
         {
             if (_coroutineBloom != null)
                 StopCoroutine(_coroutineBloom);
-
-            _coroutineBloom = ActivatingBloom();
-            StartCoroutine(_coroutineBloom);
+            _coroutineBloom = StartCoroutine(Pulse(_bloom.intensity, _maxIntensityBloom, _repetitionsBloom, _durationBloom));
         }
-        else
+        else if (result == RoundWon.Enemy)
         {
             if (_coroutineCA != null)
                 StopCoroutine(_coroutineCA);
+            _coroutineCA = StartCoroutine(Pulse(_chromaticAberration.intensity, _maxIntensityCA, _repetitionsCA, _durationCA));
+        }
+    }
 
-            _coroutineCA = ActivatingCA();
-            StartCoroutine(_coroutineCA);
+    private IEnumerator Pulse(FloatParameter intensity, float maxIntensity, int repetitions, float duration)
+    {
+        float halfDuration = duration / 2;
+        for (int i = 0; i < repetitions; i++)
+        {
+            float clock = 0f;
+            while (clock < halfDuration)
+            {
+                clock += Time.deltaTime;
+                intensity.Override(clock / halfDuration * maxIntensity);
+                yield return null;
+            }
+            while (clock > 0)
+            {
+                clock -= Time.deltaTime;
+                intensity.Override(clock / halfDuration * maxIntensity);
+                yield return null;
+            }
         }
     }
 }

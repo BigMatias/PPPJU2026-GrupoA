@@ -1,20 +1,19 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
-/* ----- FACU -----
- * El ShopManager aparece entre rondas de truco
- * En el se pueden comprar gauchos (faltan agregar las cartas)
- * Tiene un metodo extra sin usar que es para rerollear, que estaria bueno agregarlo post-parcial 1
-*/
+using UnityEngine.Serialization;
 
 public class ShopManager : MonoBehaviour
 {
-    [Header("UI")]
+    [Header("References")]
     [SerializeField] private UIShop _uiShop;
+    [SerializeField] private MoneySystem _moneySystem;
+    [SerializeField] private GauchosManager _gauchosManager;
+    [SerializeField] private Deck _deck;
 
     [Header("Gaucho Settings")]
-    [SerializeField] private Transform _gauchossSectionParent;
+    [FormerlySerializedAs("_gauchossSectionParent")]
+    [SerializeField] private Transform _gauchosSectionParent;
     [SerializeField] private int _gauchoSlots = 3;
     [SerializeField] private int _rerollCost = 5;
     [SerializeField] private List<GauchoDataSO> _gauchosPool = new();
@@ -26,14 +25,18 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private List<CardDataSO> _cardsPool = new();
     [SerializeField] private GameObject _cardShopItemPrefab;
 
-    private List<ShopGauchoSlot> _showingGauchos = new();
-    private List<CardShopSlot> _showingCards = new();
+    private readonly List<ShopGauchoSlot> _showingGauchos = new();
+    private readonly List<CardShopSlot> _showingCards = new();
+
+    public CardDataSO FindCard(string id) => _cardsPool.Find(card => card.name == id);
+    public GauchoDataSO FindGaucho(string id) => _gauchosPool.Find(gaucho => gaucho.name == id);
+
     public void OpenShop(Action onContinue)
     {
-        SelectGauchosToBuy();
-        SelectCardsToBuy();
         _uiShop.Open(onContinue);
+        FillShop();
     }
+
     public void CloseShop()
     {
         foreach (ShopGauchoSlot slot in _showingGauchos)
@@ -45,98 +48,84 @@ public class ShopManager : MonoBehaviour
         _showingCards.Clear();
     }
 
-    // ── Gauchos ───────────────────
-
-    private void SelectGauchosToBuy()
-    {
-        List<GauchoDataSO> available = new(_gauchosPool);
-        for (int i = 0; i < _gauchoSlots; i++)
-        {
-            if (available.Count <= 0) break;
-            int rand = UnityEngine.Random.Range(0, available.Count);
-            GauchoDataSO selected = available[rand];
-            ShowGaucho(selected, i);
-            available.RemoveAt(rand);
-        }
-    }
-    private void ShowGaucho(GauchoDataSO gaucho, int slotIndex)
-    {
-        GameObject go = Instantiate(gaucho.prefabShop, _gauchossSectionParent);
-        ShopGauchoSlot slot = new()
-        {
-            data = gaucho,
-            go = go,
-            slotIndex = slotIndex
-        };
-        _showingGauchos.Add(slot);
-        go.GetComponent<ShopItem>().Setup(this, slot);
-        go.GetComponent<UiShopItem>().Setup(gaucho, go.GetComponent<ShopItem>());
-    }
-    public void BuyGaucho(ShopGauchoSlot slot)
-    {
-        if (RunManager.Instance.MoneySystem.CurrentMoney < slot.data.cost)
-        {
-            return;
-        }
-        RunManager.Instance.MoneySystem.SubstractMoney(slot.data.cost);
-        RunManager.Instance.Gauchos.AddGauchoToRun(slot.data);
-        if (slot.go != null) Destroy(slot.go);
-        _showingGauchos.Remove(slot);
-        _uiShop.RefreshMoney();
-    }
     public void Reroll()
     {
-        if (RunManager.Instance.MoneySystem.CurrentMoney < _rerollCost) return;
-        RunManager.Instance.MoneySystem.SubstractMoney(_rerollCost);
+        if (!_moneySystem.TrySpend(_rerollCost))
+            return;
+
         CloseShop();
-        SelectGauchosToBuy();
-        SelectCardsToBuy();
-        _uiShop.RefreshMoney();
+        FillShop();
     }
-    // ── Cartas ────────────────────────────────────────────
-    private void SelectCardsToBuy()
+
+    public void BuyGaucho(ShopGauchoSlot slot)
     {
-        List<CardDataSO> available = new(_cardsPool);
-        for (int i = 0; i < _cardSlots; i++)
+        if (!_showingGauchos.Contains(slot) || !_gauchosManager.CanAddGaucho)
+            return;
+
+        if (!_moneySystem.TrySpend(slot.data.cost))
+            return;
+
+        _gauchosManager.AddGaucho(slot.data);
+        RemoveSlot(_showingGauchos, slot, slot.go);
+    }
+
+    public void BuyCard(CardShopSlot slot)
+    {
+        if (!_showingCards.Contains(slot) || !_moneySystem.TrySpend(slot.cost))
+            return;
+
+        _deck.AddCard(slot.data);
+        RemoveSlot(_showingCards, slot, slot.go);
+    }
+
+    private void FillShop()
+    {
+        foreach (GauchoDataSO gaucho in PickRandom(_gauchosPool, _gauchoSlots))
+            ShowGaucho(gaucho);
+
+        foreach (CardDataSO card in PickRandom(_cardsPool, _cardSlots))
+            ShowCard(card);
+    }
+
+    private List<T> PickRandom<T>(List<T> pool, int amount)
+    {
+        List<T> available = new(pool);
+        List<T> picked = new();
+        while (picked.Count < amount && available.Count > 0)
         {
-            if (available.Count <= 0) break;
             int rand = UnityEngine.Random.Range(0, available.Count);
-            CardDataSO selected = available[rand];
-            ShowCard(selected, i);
+            picked.Add(available[rand]);
             available.RemoveAt(rand);
         }
+        return picked;
     }
-    private void ShowCard(CardDataSO cardData, int slotIndex)
+
+    private void ShowGaucho(GauchoDataSO gaucho)
+    {
+        GameObject go = Instantiate(gaucho.prefabShop, _gauchosSectionParent);
+        ShopGauchoSlot slot = new() { data = gaucho, go = go };
+        _showingGauchos.Add(slot);
+
+        ShopItem shopItem = go.GetComponent<ShopItem>();
+        shopItem.Setup(this, slot);
+        go.GetComponent<UiShopItem>().Setup(gaucho, shopItem);
+    }
+
+    private void ShowCard(CardDataSO cardData)
     {
         GameObject go = Instantiate(_cardShopItemPrefab, _cardsSectionParent);
-        CardShopSlot slot = new()
-        {
-            data = cardData,
-            go = go,
-            slotIndex = slotIndex,
-            cost = _baseCardCost
-        };
+        CardShopSlot slot = new() { data = cardData, go = go, cost = _baseCardCost };
         _showingCards.Add(slot);
 
         ShopCardItem shopCardItem = go.GetComponent<ShopCardItem>();
         shopCardItem.Setup(this, slot);
-
-        UIShopCardItem uiItem = go.GetComponent<UIShopCardItem>();
-        uiItem.Setup(cardData, _baseCardCost, shopCardItem);
+        go.GetComponent<UIShopCardItem>().Setup(cardData, _baseCardCost, shopCardItem);
     }
-    public void BuyCard(CardShopSlot slot)
+
+    private void RemoveSlot<T>(List<T> slots, T slot, GameObject go)
     {
-        if (RunManager.Instance.MoneySystem.CurrentMoney < slot.cost)
-        {
-            Debug.Log("No hay plata");
-            return;
-        }
-
-        RunManager.Instance.MoneySystem.SubstractMoney(slot.cost);
-        RunManager.Instance.Deck.AddCardToDeck(slot.data);  // Adds to deck
-
-        if (slot.go != null) Destroy(slot.go);
-        _showingCards.Remove(slot);
-        _uiShop.RefreshMoney();
+        slots.Remove(slot);
+        if (go != null)
+            Destroy(go);
     }
 }

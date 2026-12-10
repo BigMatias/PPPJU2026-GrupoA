@@ -1,16 +1,11 @@
-using System;
 using UnityEngine;
 
 public class TrucoManager : MonoBehaviour
 {
     [Header("Gameplay")]
     [SerializeField] private GameManager _gm;
-    [SerializeField] private RunDataSO _runData;
     [SerializeField] private UIConsole _uiConsole;
     [SerializeField] private ScoreManager _scoreManager;
-
-    public event Action OnEnemySingTruco;
-    public event Action<bool> OnTrucoAccepted;
 
     [Header("Audio Clips")]
     [SerializeField] private AudioClip _trucoSound;
@@ -19,145 +14,69 @@ public class TrucoManager : MonoBehaviour
     [SerializeField] private AudioClip _denySound;
 
     public TrucoState TrucoState { get; private set; } = TrucoState.None;
-    public bool TrucoPlayedThisRound { get; private set; } = false;
 
-    private bool _playerSangTruco = false;
+    private CallOwner _ownerAllowedToRaise = CallOwner.None;
+
     public void ResetHand()
     {
         TrucoState = TrucoState.None;
-        TrucoPlayedThisRound = false;
-        _playerSangTruco = false;
+        _ownerAllowedToRaise = CallOwner.None;
     }
 
+    public bool CanSing(CallOwner owner) =>
+        _gm.CanAct(owner) && _gm.CurrentCall == CallType.None && TrucoState == TrucoState.None;
 
-    // ── Player ─────────────────────────────────────────────────────
-
-    public void PlayerSingsTruco()
+    public bool CanRaise(CallOwner owner)
     {
-        if (TrucoPlayedThisRound || _gm.CurrentState != GameState.PlayerTurn) return;
-        _playerSangTruco = true;
+        if (!_gm.CanAct(owner) || TrucoState == TrucoState.None || TrucoState == TrucoState.ValeCuatro)
+            return false;
+
+        bool respondingToRival = _gm.CurrentCall == CallType.Truco && _gm.CallOwner != owner;
+        bool raisingAfterAccepting = _gm.CurrentCall == CallType.None && _ownerAllowedToRaise == owner;
+        return respondingToRival || raisingAfterAccepting;
+    }
+
+    public void Sing(CallOwner owner)
+    {
+        if (!CanSing(owner))
+            return;
+
         TrucoState = TrucoState.Truco;
-        _gm.SetCurrentCall(CallType.Truco, CallOwner.Player);
-        TrucoPlayedThisRound = true;
-        _uiConsole.Write("¡Truco!", ConsoleOwner.Player);
-
-        _gm.WaitEnemyResponse();
-    }
-
-    public void PlayerSingsRetruco()
-    {
-        if (_gm.CurrentState != GameState.PlayerTurn) return;
-        if (TrucoState != TrucoState.Truco) return;
-    
-        bool respondingToEnemy = _gm.CurrentCall == CallType.Truco && _gm.CallOwner == CallOwner.Enemy;
-        bool raisingAfterAccepted = _gm.CurrentCall == CallType.None;
-    
-        if (!respondingToEnemy && !raisingAfterAccepted) return;
-
-        _playerSangTruco = true;
-        TrucoState = TrucoState.Retruco;
-        _gm.SetCurrentCall(CallType.Truco, CallOwner.Player);
-        _uiConsole.Write("¡Retruco!", ConsoleOwner.Player);
-
-        _gm.WaitEnemyResponse();
-    }
-
-    public void PlayerSingsValeCuatro()
-    {
-        if (_gm.CurrentState != GameState.PlayerTurn) return;
-        if (TrucoState != TrucoState.Retruco) return;
-
-        bool respondingToEnemy = _gm.CurrentCall == CallType.Truco && _gm.CallOwner == CallOwner.Enemy;
-        bool raisingAfterAccepted = _gm.CurrentCall == CallType.None;
-
-        if (!respondingToEnemy && !raisingAfterAccepted) return;
-
-        _playerSangTruco = true;
-        TrucoState = TrucoState.ValeCuatro;
-        _gm.SetCurrentCall(CallType.Truco, CallOwner.Player);
-        _uiConsole.Write("¡Vale Cuatro!", ConsoleOwner.Player);
-
-        _gm.WaitEnemyResponse();
-    }
-
-    public void PlayerAcceptsTruco()
-    {
-        _uiConsole.Write("Quiero", ConsoleOwner.Player);
-        AcceptTruco();
-        _gm.ResolveCallEnd();
-        bool canRaise = TrucoState != TrucoState.ValeCuatro;
-        OnTrucoAccepted?.Invoke(canRaise);
-    }
-
-    public void PlayerDeniesTruco()
-    {
-        _uiConsole.Write("No quiero", ConsoleOwner.Player);
-        AudioEvents.RaisePlaySFX(_denySound);
-        _gm.EndRound(false);
-    }
-
-    // ── Enemy ──────────────────────────────────────────────────────
-
-    public void EnemySingsTruco()
-    {
-        TrucoState = TrucoState.Truco;
-        _gm.SetCurrentCall(CallType.Truco, CallOwner.Enemy);
-        _gm.SetStateBeforeCall(GameState.EnemyTurn);
-        _gm.CancelEnemyTurn();
-        _gm.SetState(GameState.PlayerTurn);
-        _uiConsole.Write("¡Truco!", ConsoleOwner.Enemy);
+        _uiConsole.Write("¡Truco!", owner);
         AudioEvents.RaisePlaySFX(_trucoSound);
-        OnEnemySingTruco?.Invoke();
+        _gm.StartCall(CallType.Truco, owner);
     }
 
-    public void EnemyRaisesTruco()
+    public void Raise(CallOwner owner)
     {
-        if (_gm.CurrentCall != CallType.Truco || _gm.CallOwner != CallOwner.Player)
-            return;
-        if (TrucoState == TrucoState.ValeCuatro) 
+        if (!CanRaise(owner))
             return;
 
-        if (TrucoState == TrucoState.Truco)
-        {
-            _uiConsole.Write("¡Retruco!", ConsoleOwner.Enemy);
-            TrucoState = TrucoState.Retruco;
-            AudioEvents.RaisePlaySFX(_retrucoSound);
-        }
-        else if (TrucoState == TrucoState.Retruco)
-        {
-            _uiConsole.Write("¡Vale Cuatro!", ConsoleOwner.Enemy);
-            TrucoState = TrucoState.ValeCuatro;
-        }
-
-        _gm.SetCurrentCall(CallType.Truco, CallOwner.Enemy);
-        _gm.CancelEnemyTurn();
-        _gm.SetState(GameState.PlayerTurn);
-        OnEnemySingTruco?.Invoke();
+        TrucoState = TrucoState == TrucoState.Truco ? TrucoState.Retruco : TrucoState.ValeCuatro;
+        _uiConsole.Write(TrucoState == TrucoState.Retruco ? "¡Retruco!" : "¡Vale Cuatro!", owner);
+        AudioEvents.RaisePlaySFX(_retrucoSound);
+        _gm.StartCall(CallType.Truco, owner);
     }
 
-    public void EnemyAcceptsTruco()
+    public void Accept(CallOwner owner)
     {
-        _uiConsole.Write("Quiero", ConsoleOwner.Enemy);
-        AcceptTruco();
-        _playerSangTruco = false;
-        _gm.CancelEnemyTurn();
-        _gm.SetState(GameState.PlayerTurn);
-        OnTrucoAccepted?.Invoke(false); 
-    }
-    
-    public void EnemyDeniesTruco()
-    {
-        _uiConsole.Write("No quiero", ConsoleOwner.Enemy);
-        AudioEvents.RaisePlaySFX(_denySound);
-        _gm.EndRound(true);
-    }
+        if (!_gm.CanRespondToCall(owner) || _gm.CurrentCall != CallType.Truco)
+            return;
 
-    // ── Internal ───────────────────────────────────────────────────
-
-    private void AcceptTruco()
-    {
+        _uiConsole.Write("Quiero", owner);
+        AudioEvents.RaisePlaySFX(_acceptSound);
         _scoreManager.ApplyTrucoMult(TrucoState);
-        TrucoPlayedThisRound = true;
-        _gm.SetCurrentCall(CallType.None, CallOwner.None);
+        _ownerAllowedToRaise = TrucoState == TrucoState.ValeCuatro ? CallOwner.None : owner;
+        _gm.ResolveCall();
+    }
+
+    public void Deny(CallOwner owner)
+    {
+        if (!_gm.CanRespondToCall(owner) || _gm.CurrentCall != CallType.Truco)
+            return;
+
+        _uiConsole.Write("No quiero", owner);
+        AudioEvents.RaisePlaySFX(_denySound);
+        _gm.EndRound(owner == CallOwner.Enemy);
     }
 }

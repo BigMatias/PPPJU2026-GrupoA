@@ -5,56 +5,61 @@ public class Deck : MonoBehaviour
 {
     [SerializeField] private List<CardDataSO> startingDeck;
 
-    private List<CardDataSO> drawPile = new List<CardDataSO>();
-    private List<CardDataSO> discardPile = new List<CardDataSO>();
+    private readonly List<CardDataSO> _cards = new();
+    private readonly List<CardDataSO> _drawPile = new();
+    private readonly List<CardDataSO> _discardPile = new();
+
+    public IReadOnlyList<CardDataSO> Cards => _cards;
 
     private void Awake()
     {
-        InitializeDeck();
-        Shuffle(drawPile);
+        SetCards(startingDeck);
     }
 
-    private void InitializeDeck()
+    public void SetCards(IEnumerable<CardDataSO> cards)
     {
-        drawPile.Clear();
-        foreach (var cardData in startingDeck)
-            drawPile.Add(cardData);
+        _cards.Clear();
+        _cards.AddRange(cards);
+
+        _discardPile.Clear();
+        _drawPile.Clear();
+        _drawPile.AddRange(_cards);
+        Shuffle(_drawPile);
+    }
+
+    public CardDataSO FindStartingCard(string id) => startingDeck.Find(card => card.name == id);
+
+    public CardDataSO DrawCardData()
+    {
+        if (_drawPile.Count == 0)
+            Reshuffle();
+
+        CardDataSO data = _drawPile[0];
+        _drawPile.RemoveAt(0);
+        return data;
+    }
+
+    public void Discard(CardDataSO cardData) => _discardPile.Add(cardData);
+
+    public void AddCard(CardDataSO cardData)
+    {
+        _cards.Add(cardData);
+        _drawPile.Add(cardData);
     }
 
     private void Reshuffle()
     {
-        drawPile.AddRange(discardPile);
-        discardPile.Clear();
-        Shuffle(drawPile);
+        _drawPile.AddRange(_discardPile);
+        _discardPile.Clear();
+        Shuffle(_drawPile);
     }
 
-    public void Shuffle(List<CardDataSO> list)
+    private void Shuffle(List<CardDataSO> list)
     {
         for (int i = 0; i < list.Count; i++)
         {
             int rand = Random.Range(i, list.Count);
             (list[i], list[rand]) = (list[rand], list[i]);
         }
-    }
-
-    public CardDataSO DrawCardData()
-    {
-        if (drawPile.Count == 0)
-            Reshuffle();
-
-        CardDataSO data = drawPile[0];
-        drawPile.RemoveAt(0);
-        return data;
-    }
-
-    public void Discard(Card card)
-    {
-        if (card != null && card.cardDataSO != null)
-            discardPile.Add(card.cardDataSO);
-    }
-    
-    public void AddCardToDeck(CardDataSO cardData)
-    {
-        drawPile.Add(cardData);
     }
 }

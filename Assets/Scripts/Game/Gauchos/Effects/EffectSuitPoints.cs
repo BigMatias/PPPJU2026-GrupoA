@@ -1,14 +1,5 @@
 using UnityEngine;
 
-/* ----- FACU -----
- * Cada clase es un efecto disntinto que se puede agregar a cada joker.
- * El nombre de la clase explica m�s o menos que hace, pero igual son bastante explicatorias con el c�digo y los debugs tambi�n
- * Para agregar una clase, copiar la �ltima, sumarle 1 al comentario con el n�mero y modificar nombre y cosas de adentro
- * No hace falta crear una clase por cada n�mero distinto que se quiera agregar
- * Ej: si quiero +5 y +8 de mult, solo creo 2 EffectMult y al _bonus le pongo 5 y 8 en cada uno
- * Lo mismo para todos los que heredan de GauchoEffectSO
- */
-
 [CreateAssetMenu(fileName = "SuitPoints", menuName = "Gauchos/Effects/SuitPoints")]
 public class EffectSuitPoints : GauchoEffectSO
 {
@@ -17,15 +8,10 @@ public class EffectSuitPoints : GauchoEffectSO
 
     public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        if (context.playedCard == null || context.playedCard.cardDataSO == null) return false;
+        if (context.playedCard == null || context.playedCard.cardDataSO.suit != _targetSuit)
+            return false;
 
-        if (context.playedCard.cardDataSO.suit == _targetSuit)
-        {
-            context.scoreMng.AddPoints(_bonus);
-            Debug.Log("Suit point effect was successful");
-            return true;
-        }
-
-        return false;
+        context.scoreMng.AddPoints(_bonus);
+        return true;
     }
 }

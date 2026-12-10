@@ -1,67 +1,101 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-/* ----- FACU -----
- * RunManager lo cree porque no entiendo por ahora donde meter esto en el gameManager :p
- * Lo hago singleton, pero solo durante la escena de la run, porque sino guardara valores de runs anteriores y we don't want that
- * Despues, habria que agregarle todos los managers que usemos asi en global, porque su funcion basicamente es:
- * RunManager.Instance.AbcManager.DoSmth();
- * Osea, en vez de mil singletons de managers, el run nomas que tenga todos :>
- * Este script deberia ir en el mismo GO que los managers, asi hace getComponent o addComponent de todos
-*/
-
-[RequireComponent(typeof(CardSwapManager), typeof(GauchosManager), typeof(ShopManager))]
-[RequireComponent(typeof(MoneySystem), typeof(RoundManager), typeof(ScoreManager))]
-[RequireComponent(typeof(GameManager), typeof(TrucoManager), typeof(EnvidoManager))]
-[RequireComponent(typeof(PauseManager))]
-
+[RequireComponent(typeof(GauchosManager), typeof(ShopManager), typeof(MoneySystem))]
+[RequireComponent(typeof(RoundManager), typeof(ScoreManager), typeof(GameManager))]
+[RequireComponent(typeof(TrucoManager), typeof(EnvidoManager), typeof(PauseManager))]
 public class RunManager : MonoBehaviour
 {
-    public static RunManager Instance;
+    [SerializeField] private Deck _deck;
+    [SerializeField] private GameManager _gameManager;
+    [SerializeField] private RoundManager _roundManager;
+    [SerializeField] private ScoreManager _scoreManager;
+    [SerializeField] private MoneySystem _moneySystem;
+    [SerializeField] private GauchosManager _gauchosManager;
+    [SerializeField] private ShopManager _shopManager;
 
-    public event Action<bool> OnCardsResolved; // true: gano el player ; false: gano el enemy ; Sirve para activar el PostProcess en PPManager
-
-    public GauchoContext GauchoContext { get; private set; }
-    public GameEvents GameEvent { get; private set; }
-
-    // MANAGERS
-    public Deck Deck { get; private set; }
-    public CardSwapManager CardSwapManager { get; private set; }
-    public GauchosManager Gauchos { get; private set; }
-    public ShopManager ShopManager { get; private set; }
-    public MoneySystem MoneySystem { get; private set; }
-    public RoundManager RoundManager { get; private set; }
-    public ScoreManager ScoreManager { get; private set; }
-    public GameManager GameManager { get; private set; }
-    public TrucoManager TrucoManager { get; private set; }
-    public EnvidoManager EnvidoManager { get; private set; }
-    public PauseManager PauseManager { get; private set; }
-
-    private void Awake()
+    private void OnEnable()
     {
-        Instance = this;
-
-        GauchoContext = new();
-        GameEvent = GameEvents.None;
-        Deck = FindFirstObjectByType<Deck>();
-
-        CardSwapManager = GetComponent<CardSwapManager>();
-        Gauchos = GetComponent<GauchosManager>();
-        ShopManager = GetComponent<ShopManager>();
-        MoneySystem = GetComponent<MoneySystem>();
-        RoundManager = GetComponent<RoundManager>();
-        ScoreManager = GetComponent<ScoreManager>();
-        GameManager = GetComponent<GameManager>();
-        TrucoManager = GetComponent<TrucoManager>();
-        EnvidoManager = GetComponent<EnvidoManager>();
-        PauseManager = GetComponent<PauseManager>();
+        GameplayEvents.OnRunWon += DeleteSave;
+        GameplayEvents.OnRunLost += DeleteSave;
     }
 
-    public void UpdateGameEvent(GameEvents gameEvent)
+    private void OnDisable()
     {
-        GameEvent = gameEvent;
-        Gauchos.Trigger(GameEvent);
+        GameplayEvents.OnRunWon -= DeleteSave;
+        GameplayEvents.OnRunLost -= DeleteSave;
     }
 
-    public void OnHandResolved(bool hasPlayerWon) => OnCardsResolved?.Invoke(hasPlayerWon);
+    private void Start()
+    {
+        bool continueRequested = SaveManager.ContinueRequested;
+        SaveManager.ContinueRequested = false;
+
+        if (continueRequested && SaveManager.TryLoad(out SaveData data) && TryContinueRun(data))
+            return;
+
+        _moneySystem.SetMoney(0);
+        _roundManager.StartRun();
+    }
+
+    public void SaveRun(bool inShop)
+    {
+        SaveData data = new()
+        {
+            chico = _roundManager.CurrentChico,
+            mesa = _roundManager.CurrentMesa,
+            handsPlayedThisMesa = _roundManager.HandsPlayedThisMesa,
+            handsPlayedThisRun = _gameManager.HandsPlayed,
+            mesaScore = _scoreManager.CurrentScore,
+            money = _moneySystem.CurrentMoney,
+            inShop = inShop
+        };
+
+        foreach (CardDataSO card in _deck.Cards)
+            data.deck.Add(card.name);
+
+        foreach (GauchoInstance gaucho in _gauchosManager.Gauchos)
+            data.gauchos.Add(new SaveData.GauchoSave { id = gaucho.data.name, stack = gaucho.stack });
+
+        SaveManager.Save(data);
+    }
+
+    private bool TryContinueRun(SaveData data)
+    {
+        List<CardDataSO> cards = new();
+        foreach (string id in data.deck)
+        {
+            CardDataSO card = _deck.FindStartingCard(id) ?? _shopManager.FindCard(id);
+            if (card == null)
+                return RejectSave($"carta desconocida '{id}'");
+            cards.Add(card);
+        }
+
+        List<GauchoDataSO> gauchos = new();
+        foreach (SaveData.GauchoSave gaucho in data.gauchos)
+        {
+            GauchoDataSO gauchoData = _shopManager.FindGaucho(gaucho.id);
+            if (gauchoData == null)
+                return RejectSave($"gaucho desconocido '{gaucho.id}'");
+            gauchos.Add(gauchoData);
+        }
+
+        _deck.SetCards(cards);
+        for (int i = 0; i < gauchos.Count; i++)
+            _gauchosManager.AddGaucho(gauchos[i], data.gauchos[i].stack);
+
+        _moneySystem.SetMoney(data.money);
+        _gameManager.SetHandsPlayed(data.handsPlayedThisRun);
+        _roundManager.ContinueRun(data);
+        return true;
+    }
+
+    private bool RejectSave(string reason)
+    {
+        Debug.LogWarning($"No se pudo cargar el guardado: {reason}. Se inicia una partida nueva.");
+        SaveManager.Delete();
+        return false;
+    }
+
+    private void DeleteSave() => SaveManager.Delete();
 }

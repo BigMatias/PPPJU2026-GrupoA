@@ -1,22 +1,17 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "SuitMult", menuName = "Gauchos/Effects/SuitMult")]
-public class EffectSuitMult : GauchoEffectSO // 2
+public class EffectSuitMult : GauchoEffectSO
 {
     [SerializeField] private Suit _targetSuit;
     [SerializeField] private int _bonus;
 
     public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        if (context.playedCard == null || context.playedCard.cardDataSO == null) return false;
+        if (context.playedCard == null || context.playedCard.cardDataSO.suit != _targetSuit)
+            return false;
 
-        if (context.playedCard.cardDataSO.suit == _targetSuit)
-        {
-            context.scoreMng.AddMult(_bonus);
-            Debug.Log("Suit mult effect was successful");
-            return true;
-        }
-
-        return false;
+        context.scoreMng.AddMult(_bonus);
+        return true;
     }
 }

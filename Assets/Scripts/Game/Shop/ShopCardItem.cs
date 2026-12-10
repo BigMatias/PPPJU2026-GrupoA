@@ -1,12 +1,15 @@
 using UnityEngine;
+
 public class ShopCardItem : MonoBehaviour
 {
-    private ShopManager shopManager;
-    private CardShopSlot slot;
+    private ShopManager _shopManager;
+    private CardShopSlot _slot;
+
     public void Setup(ShopManager shopManager, CardShopSlot slot)
     {
-        this.shopManager = shopManager;
-        this.slot = slot;
+        _shopManager = shopManager;
+        _slot = slot;
     }
-    public void Buy() => shopManager.BuyCard(slot);
+
+    public void Buy() => _shopManager.BuyCard(_slot);
 }

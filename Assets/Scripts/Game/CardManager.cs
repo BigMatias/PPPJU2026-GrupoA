@@ -6,244 +6,140 @@ public class CardManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameManager _gm;
     [SerializeField] private ScoreManager _scoreManager;
-    [SerializeField] private RunDataSO _runData;
-    [SerializeField] private PlayerActions _playerActions;
-    [SerializeField] private EnemyAI _enemyAI;
+    [SerializeField] private GauchosManager _gauchosManager;
     [SerializeField] private Hand _hand;
 
     [Header("Sounds")]
     [SerializeField] private AudioClip _cardPlaceSound;
 
+    private readonly List<RoundWon> _roundResults = new();
     private Card _playerCardPlayed;
     private Card _enemyCardPlayed;
+    private bool _playerIsMano;
 
-    private List<RoundWon> _roundResults = new List<RoundWon>();
-
-    private int _currentRound = 0;
-
-    private bool _playerPlayedThisRound = false;
-    private bool _enemyPlayedThisRound = false;
-    private bool _playerIsMano = false;
-
-    public int CurrentRound => _currentRound;
-
-    private void Awake()
-    {
-        _playerActions.OnCardPlayed += OnPlayerCardPlayed;
-        _enemyAI.OnCardPlayed += OnEnemyCardPlayed;
-    }
-
-    private void OnDestroy()
-    {
-        _playerActions.OnCardPlayed -= OnPlayerCardPlayed;
-        _enemyAI.OnCardPlayed -= OnEnemyCardPlayed;
-    }
+    public bool IsFirstRound() => _roundResults.Count == 0;
 
     public void ResetHand(bool playerIsMano)
     {
-        if (_enemyCardPlayed != null)
-            _enemyCardPlayed.cardGO = null;
-
-        if (_playerCardPlayed != null)
-            _playerCardPlayed.cardGO = null;
-
         _roundResults.Clear();
-        _currentRound = 0;
-
         _playerCardPlayed = null;
-        _playerPlayedThisRound = false;
-        _playerIsMano = playerIsMano;
-
         _enemyCardPlayed = null;
-        _enemyPlayedThisRound = false;
+        _playerIsMano = playerIsMano;
     }
 
-    public bool IsFirstRound() => _currentRound == 0;
-
-    // ── Card played ────────────────────────────────────────────────
-
-    private void OnPlayerCardPlayed(Card card)
+    public void PlayerPlaysCard(Card card)
     {
-        if (_gm.CurrentState != GameState.PlayerTurn)
+        if (_playerCardPlayed != null)
             return;
 
-        if (_playerPlayedThisRound)
+        List<Card> handBeforePlaying = new(_hand.PlayerHand);
+        if (!_hand.PlayPlayerCard(card))
             return;
 
-        _scoreManager.AddCardPoints(card);
         _playerCardPlayed = card;
-        _playerPlayedThisRound = true;
+        _scoreManager.AddCardPoints(card);
 
-        RunManager.Instance.Gauchos.SetContext(
-            playedCard: card,
-            hand: _playerActions.playerHand
-        );
+        _gauchosManager.SetContext(playedCard: card, hand: handBeforePlaying);
+        _gauchosManager.Trigger(GauchoTrigger.CardPlayed);
 
-        RunManager.Instance.UpdateGameEvent(GameEvents.CardPlayed);
         AfterCardPlayed();
     }
-
-    private void OnEnemyCardPlayed(Card card) => EnemyPlaysCard(card);
 
     public void EnemyPlaysCard(Card card)
     {
-        if (_gm.CurrentState == GameState.HandOver)
+        if (_enemyCardPlayed != null || !_hand.PlayEnemyCard(card))
             return;
 
-        if (_enemyPlayedThisRound)
-            return;
-
-        if (card.cardGO == null)
-        {
-            Debug.LogError($"cardGO is null for card: {card.cardDataSO.name}");
-            return;
-        }
         _enemyCardPlayed = card;
-        _enemyPlayedThisRound = true;
         AfterCardPlayed();
     }
-
-    public void AllowEnemyToPlay()
-    {
-        Debug.Log($"AllowEnemyToPlay | _playerPlayedThisRound: {_playerPlayedThisRound}");
-    
-        if (!_playerPlayedThisRound)
-        {
-            _enemyPlayedThisRound = false;
-            _gm.SetState(GameState.PlayerTurn); // ← asegurate que esto esté
-            return;
-        }
-
-        _enemyPlayedThisRound = false;
-        _gm.SetState(GameState.EnemyTurn);
-        _gm.ScheduleEnemyTurn(1f);
-    }
-
-    // ── Resolution ─────────────────────────────────────────────────
 
     private void AfterCardPlayed()
     {
         AudioEvents.RaisePlaySFX(_cardPlaceSound);
-        if (_playerCardPlayed == null || _enemyCardPlayed == null)
-        {
-            if (_playerCardPlayed != null)
-            {
-                _gm.SetState(GameState.WaitingEnemyResponse);
-                _gm.ScheduleEnemyTurn(1f);
-            }
-            else if (_enemyCardPlayed != null)
-            {
-                _gm.CancelEnemyTurn();
-                _gm.SetState(GameState.PlayerTurn);
-            }
-            return;
-        }
 
-        int playerStrength = GetCardStrength(_playerCardPlayed);
-        int enemyStrength = GetCardStrength(_enemyCardPlayed);
+        if (_enemyCardPlayed == null)
+            _gm.StartEnemyTurn();
+        else if (_playerCardPlayed == null)
+            _gm.StartPlayerTurn();
+        else
+            ResolveRound();
+    }
 
-        RoundWon result;
+    private void ResolveRound()
+    {
+        int playerStrength = _playerCardPlayed.cardDataSO.strength;
+        int enemyStrength = _enemyCardPlayed.cardDataSO.strength;
+
+        RoundWon result = RoundWon.Tie;
         Card winningCard = null;
 
         if (playerStrength > enemyStrength)
         {
             result = RoundWon.Player;
             winningCard = _playerCardPlayed;
-            RunManager.Instance.OnHandResolved(true);
         }
         else if (enemyStrength > playerStrength)
         {
             result = RoundWon.Enemy;
             winningCard = _enemyCardPlayed;
-            RunManager.Instance.OnHandResolved(false);
         }
-        else
-            result = RoundWon.Tie;
 
-        if (winningCard != null && winningCard.cardGO != null)
+        if (winningCard != null)
             winningCard.cardGO.GetComponent<CardView>().SetCardToWinner();
 
         _roundResults.Add(result);
-
         _playerCardPlayed = null;
-        _playerPlayedThisRound = false;
-
         _enemyCardPlayed = null;
-        _enemyPlayedThisRound = false;
 
-        _currentRound++;
+        GameplayEvents.RaiseCardRoundResolved(result);
 
-        CheckHandWinner(result);
-    }
-
-    private void CheckHandWinner(RoundWon lastRoundResult)
-    {
-        if (_roundResults.Count > 0)
+        if (TryGetHandWinner(out bool playerWon))
         {
-            RoundWon last = _roundResults[_roundResults.Count - 1];
-
-            if (last != RoundWon.Tie)
-            {
-                for (int i = _roundResults.Count - 2; i >= 0; i--)
-                {
-                    if (_roundResults[i] == RoundWon.Tie)
-                    {
-                        _gm.EndRound(last == RoundWon.Player);
-                        return;
-                    }
-                    if (_roundResults[i] != last)
-                        break;
-                }
-
-                if (_roundResults.Count >= 2 && _roundResults[_roundResults.Count - 2] == last)
-                {
-                    _gm.EndRound(last == RoundWon.Player);
-                    return;
-                }
-            }
-        }
-
-        if (_currentRound >= 3)
-        {
-            foreach (RoundWon round in _roundResults)
-            {
-                if (round == RoundWon.Player)
-                {
-                    _gm.EndRound(true);
-                    return;
-                }
-                if (round == RoundWon.Enemy)
-                {
-                    _gm.EndRound(false);
-                    return;
-                }
-            }
-            _gm.EndRound(_playerIsMano);
+            _gm.EndRound(playerWon);
             return;
         }
 
-        if (lastRoundResult == RoundWon.Enemy)
-        {
-            _gm.SetState(GameState.EnemyTurn);
-            _gm.ScheduleEnemyTurn(1f);
-        }
-        else if (lastRoundResult == RoundWon.Tie)
-        {
-            if (_playerIsMano)
-                _gm.SetState(GameState.PlayerTurn);
-            else
-            {
-                _gm.SetState(GameState.EnemyTurn);
-                _gm.ScheduleEnemyTurn(1f);
-            }
-        }
+        bool playerLeads = result == RoundWon.Player || (result == RoundWon.Tie && _playerIsMano);
+        if (playerLeads)
+            _gm.StartPlayerTurn();
         else
-        {
-            _gm.SetState(GameState.PlayerTurn);
-        }
+            _gm.StartEnemyTurn();
     }
 
-    // ── Score helpers ──────────────────────────────────────────────
+    private bool TryGetHandWinner(out bool playerWon)
+    {
+        int playerRounds = _roundResults.FindAll(round => round == RoundWon.Player).Count;
+        int enemyRounds = _roundResults.FindAll(round => round == RoundWon.Enemy).Count;
+        RoundWon first = _roundResults[0];
+        RoundWon last = _roundResults[_roundResults.Count - 1];
 
-    private int GetCardStrength(Card card) => card.cardDataSO.strength;
+        playerWon = false;
+
+        if (playerRounds >= 2 || enemyRounds >= 2)
+        {
+            playerWon = playerRounds >= 2;
+            return true;
+        }
+
+        if (_roundResults.Count >= 2 && first == RoundWon.Tie && last != RoundWon.Tie)
+        {
+            playerWon = last == RoundWon.Player;
+            return true;
+        }
+
+        if (_roundResults.Count >= 2 && first != RoundWon.Tie && last == RoundWon.Tie)
+        {
+            playerWon = first == RoundWon.Player;
+            return true;
+        }
+
+        if (_roundResults.Count >= 3)
+        {
+            playerWon = _playerIsMano;
+            return true;
+        }
+
+        return false;
+    }
 }

@@ -3,205 +3,139 @@ using UnityEngine.UI;
 
 public class UIHUD : MonoBehaviour
 {
-    [Header("Botones")]
+    [SerializeField] private GameManager _gm;
+
     [Header("Truco")]
     [SerializeField] private Button _trucoButton;
     [SerializeField] private Button _retrucoButton;
     [SerializeField] private Button _valeCuatroButton;
+
     [Header("Envido")]
     [SerializeField] private Button _envidoButton;
     [SerializeField] private Button _envidoEnvidoButton;
     [SerializeField] private Button _realEnvidoButton;
     [SerializeField] private Button _faltaEnvidoButton;
+
     [Header("Extra")]
     [SerializeField] private Button _backButton;
     [SerializeField] private Button _mazoButton;
+
     [Header("Aceptar/Rechazar")]
     [SerializeField] private GameObject _panelAcceptDeny;
     [SerializeField] private Button _acceptButton;
     [SerializeField] private Button _denyButton;
 
-    private GameManager _gm;
-    private TrucoManager _tm;
-    private EnvidoManager _em;
+    private bool _envidoMenuOpen;
 
-    private void Start()
+    private void Awake()
     {
-        _gm = RunManager.Instance.GameManager;
-        _tm = RunManager.Instance.TrucoManager;
-        _em = RunManager.Instance.EnvidoManager;
-
-        _tm.OnEnemySingTruco += TrucoSangByEnemy_ShowUi;
-        _tm.OnTrucoAccepted += OnTrucoAccepted_UpdateUI;
-        _em.OnEnemySingEnvido += EnvidoSangByEnemy_ShowUi;
-        _em.OnEnvidoResolved += ResetSections;
-        _gm.OnRoundEnd += ResetSections;
-        _gm.OnNewHand += ResetSections;
-
-        _trucoButton.onClick.AddListener(() => { _gm.PlayerSingsTruco(); ResetSections(); });
-        _retrucoButton.onClick.AddListener(RetrucoClicked);
-        _valeCuatroButton.onClick.AddListener(ValeCuatroClicked);
+        _trucoButton.onClick.AddListener(TrucoClicked);
+        _retrucoButton.onClick.AddListener(RaiseTrucoClicked);
+        _valeCuatroButton.onClick.AddListener(RaiseTrucoClicked);
         _envidoButton.onClick.AddListener(EnvidoClicked);
         _envidoEnvidoButton.onClick.AddListener(EnvidoEnvidoClicked);
         _realEnvidoButton.onClick.AddListener(RealEnvidoClicked);
         _faltaEnvidoButton.onClick.AddListener(FaltaEnvidoClicked);
         _backButton.onClick.AddListener(BackClicked);
-        _mazoButton.onClick.AddListener(() => _gm.PlayerFolds());
+        _mazoButton.onClick.AddListener(MazoClicked);
         _acceptButton.onClick.AddListener(AcceptClicked);
         _denyButton.onClick.AddListener(DenyClicked);
+    }
 
-        ResetSections();
+    private void OnEnable()
+    {
+        GameplayEvents.OnGameStateChanged += Refresh;
+        GameplayEvents.OnPauseChanged += OnPauseChanged;
+        Refresh();
     }
 
     private void OnDisable()
     {
-        if (_tm != null)
-        {
-            _tm.OnEnemySingTruco -= TrucoSangByEnemy_ShowUi;
-            _tm.OnTrucoAccepted -= OnTrucoAccepted_UpdateUI;
-        }
-        if (_em != null)
-        {
-            _em.OnEnemySingEnvido -= EnvidoSangByEnemy_ShowUi;
-            _em.OnEnvidoResolved -= ResetSections;
-        }
-        if (_gm != null)
-        {
-            _gm.OnRoundEnd -= ResetSections;
-            _gm.OnNewHand -= ResetSections;
-        }
+        GameplayEvents.OnGameStateChanged -= Refresh;
+        GameplayEvents.OnPauseChanged -= OnPauseChanged;
     }
 
     private void OnDestroy()
     {
-        _trucoButton.onClick.RemoveAllListeners();
-        _retrucoButton.onClick.RemoveAllListeners();
-        _valeCuatroButton.onClick.RemoveAllListeners();
-        _envidoButton.onClick.RemoveAllListeners();
-        _envidoEnvidoButton.onClick.RemoveAllListeners();
-        _realEnvidoButton.onClick.RemoveAllListeners();
-        _faltaEnvidoButton.onClick.RemoveAllListeners();
-        _backButton.onClick.RemoveAllListeners();
-        _mazoButton.onClick.RemoveAllListeners();
-        _acceptButton.onClick.RemoveAllListeners();
-        _denyButton.onClick.RemoveAllListeners();
+        _trucoButton.onClick.RemoveListener(TrucoClicked);
+        _retrucoButton.onClick.RemoveListener(RaiseTrucoClicked);
+        _valeCuatroButton.onClick.RemoveListener(RaiseTrucoClicked);
+        _envidoButton.onClick.RemoveListener(EnvidoClicked);
+        _envidoEnvidoButton.onClick.RemoveListener(EnvidoEnvidoClicked);
+        _realEnvidoButton.onClick.RemoveListener(RealEnvidoClicked);
+        _faltaEnvidoButton.onClick.RemoveListener(FaltaEnvidoClicked);
+        _backButton.onClick.RemoveListener(BackClicked);
+        _mazoButton.onClick.RemoveListener(MazoClicked);
+        _acceptButton.onClick.RemoveListener(AcceptClicked);
+        _denyButton.onClick.RemoveListener(DenyClicked);
     }
 
-    // ── Core ───────────────────────────────────────────────────────
-
-    private void ResetSections()
+    private void Refresh()
     {
-        _trucoButton.gameObject.SetActive(!_gm.TrucoPlayedThisRound);
-        _retrucoButton.gameObject.SetActive(false);
-        _valeCuatroButton.gameObject.SetActive(false);
-        _envidoButton.gameObject.SetActive(!_gm.EnvidoResolved);
-        _envidoEnvidoButton.gameObject.SetActive(false);
-        _realEnvidoButton.gameObject.SetActive(false);
-        _faltaEnvidoButton.gameObject.SetActive(false);
-        _backButton.gameObject.SetActive(false);
-        _mazoButton.gameObject.SetActive(true);
-        _panelAcceptDeny.gameObject.SetActive(false);
+        bool enemyTrucoPending = _gm.HasPendingCall(CallType.Truco, CallOwner.Enemy);
+        bool enemyEnvidoPending = _gm.HasPendingCall(CallType.Envido, CallOwner.Enemy);
+
+        if (!CanSingAnyEnvido())
+            _envidoMenuOpen = false;
+
+        bool showEnvidoOptions = _envidoMenuOpen || enemyEnvidoPending;
+
+        _trucoButton.gameObject.SetActive(!showEnvidoOptions && _gm.CanSingTruco(CallOwner.Player));
+        _retrucoButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Truco && _gm.CanRaiseTruco(CallOwner.Player));
+        _valeCuatroButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Retruco && _gm.CanRaiseTruco(CallOwner.Player));
+
+        _envidoButton.gameObject.SetActive(!showEnvidoOptions && CanSingAnyEnvido());
+        _envidoEnvidoButton.gameObject.SetActive(showEnvidoOptions && CanSingPlayerEnvido(GetEnvidoButtonType()));
+        _realEnvidoButton.gameObject.SetActive(showEnvidoOptions && CanSingPlayerEnvido(EnvidoState.RealEnvido));
+        _faltaEnvidoButton.gameObject.SetActive(showEnvidoOptions && CanSingPlayerEnvido(EnvidoState.FaltaEnvido));
+        _backButton.gameObject.SetActive(_envidoMenuOpen);
+
+        _mazoButton.gameObject.SetActive(_gm.CanFold() && !_envidoMenuOpen && !enemyTrucoPending);
+        _panelAcceptDeny.SetActive(_gm.CanRespondToCall(CallOwner.Player));
     }
 
-    private void OnTrucoAccepted_UpdateUI(bool playerCanRaise)
-    {
-        if (playerCanRaise)
-        {
-            _trucoButton.gameObject.SetActive(false);
-            _retrucoButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Truco);
-            _valeCuatroButton.gameObject.SetActive(_gm.TrucoState == TrucoState.Retruco);
-            _mazoButton.gameObject.SetActive(true);
-            return;
-        }
-        ResetSections();
-    }
+    private void OnPauseChanged(bool isPaused) => Refresh();
 
-    private void TrucoSangByEnemy_ShowUi()
-    {
-        _trucoButton.gameObject.SetActive(false);
-        _envidoButton.gameObject.SetActive(false);
-        _mazoButton.gameObject.SetActive(false);
-        _retrucoButton.gameObject.SetActive(true);
-        _retrucoButton.interactable = _gm.TrucoState == TrucoState.Truco;
-        _valeCuatroButton.gameObject.SetActive(true);
-        _valeCuatroButton.interactable = _gm.TrucoState == TrucoState.Retruco;
-        _panelAcceptDeny.gameObject.SetActive(true);
-    }
+    private bool CanSingPlayerEnvido(EnvidoState type) => _gm.CanSingEnvido(CallOwner.Player, type);
 
-    private void EnvidoSangByEnemy_ShowUi()
-    {
-        _trucoButton.gameObject.SetActive(false);
-        _envidoButton.gameObject.SetActive(false);
-        _envidoEnvidoButton.gameObject.SetActive(_gm.EnvidoState == EnvidoState.None || _gm.EnvidoState == EnvidoState.Envido);
-        _realEnvidoButton.gameObject.SetActive(_gm.EnvidoState != EnvidoState.RealEnvido && _gm.EnvidoState != EnvidoState.FaltaEnvido);
-        _faltaEnvidoButton.gameObject.SetActive(_gm.EnvidoState != EnvidoState.FaltaEnvido);
-        _mazoButton.gameObject.SetActive(true);
-        _backButton.gameObject.SetActive(false);
-        _panelAcceptDeny.gameObject.SetActive(true);
-    }
+    private bool CanSingAnyEnvido() =>
+        CanSingPlayerEnvido(GetEnvidoButtonType()) ||
+        CanSingPlayerEnvido(EnvidoState.RealEnvido) ||
+        CanSingPlayerEnvido(EnvidoState.FaltaEnvido);
 
-    // ── Envido ─────────────────────────────────────────────────────
+    private EnvidoState GetEnvidoButtonType() =>
+        _gm.EnvidoState == EnvidoState.Envido ? EnvidoState.EnvidoEnvido : EnvidoState.Envido;
+
+    private void TrucoClicked() => _gm.PlayerSingsTruco();
+
+    private void RaiseTrucoClicked() => _gm.PlayerRaisesTruco();
 
     private void EnvidoClicked()
     {
-        _envidoButton.gameObject.SetActive(false);
-        _trucoButton.gameObject.SetActive(false);
-        _mazoButton.gameObject.SetActive(false);
-        _envidoEnvidoButton.gameObject.SetActive(_gm.EnvidoState != EnvidoState.EnvidoEnvido);
-        _realEnvidoButton.gameObject.SetActive(true);
-        _faltaEnvidoButton.gameObject.SetActive(true);
-        _backButton.gameObject.SetActive(true);
+        _envidoMenuOpen = true;
+        Refresh();
     }
 
     private void BackClicked()
     {
-        ResetSections();
+        _envidoMenuOpen = false;
+        Refresh();
     }
 
-    private void EnvidoEnvidoClicked()
+    private void EnvidoEnvidoClicked() => SingEnvido(GetEnvidoButtonType());
+    private void RealEnvidoClicked() => SingEnvido(EnvidoState.RealEnvido);
+    private void FaltaEnvidoClicked() => SingEnvido(EnvidoState.FaltaEnvido);
+
+    private void SingEnvido(EnvidoState type)
     {
-        EnvidoState type = _gm.EnvidoState == EnvidoState.Envido ? EnvidoState.EnvidoEnvido : EnvidoState.Envido;
+        _envidoMenuOpen = false;
         _gm.PlayerSingsEnvido(type);
-        ResetSections();
+        Refresh();
     }
 
-    private void RealEnvidoClicked()
-    {
-        _gm.PlayerSingsEnvido(EnvidoState.RealEnvido);
-        ResetSections();
-    }
+    private void MazoClicked() => _gm.PlayerFolds();
 
-    private void FaltaEnvidoClicked()
-    {
-        _gm.PlayerSingsEnvido(EnvidoState.FaltaEnvido);
-        ResetSections();
-    }
+    private void AcceptClicked() => _gm.PlayerAccepts();
 
-    // ── Truco ──────────────────────────────────────────────────────
-
-    private void RetrucoClicked()
-    {
-        _gm.PlayerSingsRetruco();
-        ResetSections();
-    }
-
-    private void ValeCuatroClicked()
-    {
-        _gm.PlayerSingsValeCuatro();
-        ResetSections();
-    }
-
-    // ── Respuestas ─────────────────────────────────────────────────
-
-    private void AcceptClicked()
-    {
-        _panelAcceptDeny.gameObject.SetActive(false);
-        _gm.PlayerAccepts();
-    }
-
-    private void DenyClicked()
-    {
-        _panelAcceptDeny.gameObject.SetActive(true);
-        _gm.PlayerDenies();
-    }
+    private void DenyClicked() => _gm.PlayerDenies();
 }

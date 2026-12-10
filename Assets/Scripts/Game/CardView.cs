@@ -12,12 +12,13 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private float _time = 0.5f;
     [SerializeField] private Vector3 _tableSize = new(1f, 1f, 1f);
     [SerializeField] private ParticleSystem _particles;
+    [SerializeField] private Color _outlineColor = Color.yellow;
+    [SerializeField] private float _outlineScale = 1.04f;
 
     public Card card;
     private SpriteRenderer _renderer;
-    private SpriteRenderer outlineSR;
+    private SpriteRenderer _outlineSR;
 
-    private Color yellowColor = Color.yellow;
     private int _baseSortingOrder;
 
     private Vector3 _initPos;
@@ -35,7 +36,6 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void Start()
     {
-        DOTween.Init();
         _initPos = transform.localPosition;
         _initSize = transform.localScale;
         _maxSize = transform.localScale * _maxIncreaseInSize;
@@ -46,18 +46,17 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         transform.DOKill();
     }
 
-    // Children game object with SpriteRenderer for outline effect
     private void CreateOutline()
     {
         GameObject outlineGO = new("Outline");
         outlineGO.transform.SetParent(transform);
         outlineGO.transform.localPosition = Vector3.zero;
-        outlineGO.transform.localScale = Vector3.one * 1.04f;
+        outlineGO.transform.localScale = Vector3.one * _outlineScale;
 
-        outlineSR = outlineGO.AddComponent<SpriteRenderer>();
-        outlineSR.color = yellowColor;
-        outlineSR.sortingLayerName = _renderer.sortingLayerName;
-        outlineSR.sortingOrder = _renderer.sortingOrder - 1; // Behind card
+        _outlineSR = outlineGO.AddComponent<SpriteRenderer>();
+        _outlineSR.color = _outlineColor;
+        _outlineSR.sortingLayerName = _renderer.sortingLayerName;
+        _outlineSR.sortingOrder = _renderer.sortingOrder - 1;
 
         outlineGO.SetActive(false);
     }
@@ -66,7 +65,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         this.card = card;
         _renderer.sortingOrder = _baseSortingOrder;
-        outlineSR.sortingOrder = _baseSortingOrder - 1;
+        _outlineSR.sortingOrder = _baseSortingOrder - 1;
         ShowFront();
     }
 
@@ -74,16 +73,14 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         if (card == null || card.cardDataSO == null) return;
         _renderer.sprite = card.cardDataSO.artwork;
-        outlineSR.sprite = card.cardDataSO.artwork;
+        _outlineSR.sprite = card.cardDataSO.artwork;
     }
 
     public void ShowBack()
     {
         _renderer.sprite = flippedCardImage;
-        outlineSR.sprite = flippedCardImage;
+        _outlineSR.sprite = flippedCardImage;
     }
-
-    public void SetInitialPosition(Vector3 pos) => _initPos = pos;
 
     public void SetSelected()
     {
@@ -91,7 +88,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         transform.DOKill();
         transform.DOScale(_tableSize, 0.15f).SetLink(gameObject);
         SetOutline(false);
-        SetOffParticles();
+        _particles.Play();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -118,8 +115,8 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void SetOutline(bool visible)
     {
-        if (outlineSR != null)
-            outlineSR.gameObject.SetActive(visible);
+        if (_outlineSR != null)
+            _outlineSR.gameObject.SetActive(visible);
     }
 
     private void OnCardPointed_ChangeSize(bool isPointerEnter)
@@ -132,18 +129,16 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void SetForPlayer() => _canBeSelected = true;
 
-    private void SetOffParticles() => _particles.Play();
-
     public void SetCardToWinner()
     {
         transform.DOKill();
         transform.localScale = _tableSize;
         _renderer.sortingOrder = _baseSortingOrder + 1;
-        outlineSR.sortingOrder = _baseSortingOrder;
+        _outlineSR.sortingOrder = _baseSortingOrder;
         transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f).SetLink(gameObject);
     }
 
-    public void CardDenided()
+    public void CardDenied()
     {
         transform.DOKill();
         transform.localPosition = _initPos;

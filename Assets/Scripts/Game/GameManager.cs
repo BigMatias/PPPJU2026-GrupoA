@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -6,172 +5,170 @@ public class GameManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private EnemyAI enemyAI;
-    [SerializeField] private RunDataSO runData;
-    [SerializeField] private PlayerActions playerActions;
     [SerializeField] private UIConsole uiConsole;
     [SerializeField] private Hand hand;
-    [SerializeField] private UIHUD hud;
     [SerializeField] private TrucoManager trucoManager;
     [SerializeField] private EnvidoManager envidoManager;
     [SerializeField] private CardManager cardManager;
     [SerializeField] private ScoreManager scoreManager;
+    [SerializeField] private GauchosManager gauchosManager;
+    [SerializeField] private PauseManager pauseManager;
+
+    [Header("Timing")]
+    [SerializeField] private float _enemyTurnDelay = 1f;
+    [SerializeField] private float _enemyResponseDelay = 1.5f;
 
     [Header("Sounds")]
     [SerializeField] private AudioClip _roundWonSound;
     [SerializeField] private AudioClip _roundLostSound;
 
-    public GameState CurrentState { get; private set; }
+    public GameState CurrentState { get; private set; } = GameState.HandOver;
     public CallType CurrentCall { get; private set; } = CallType.None;
     public CallOwner CallOwner { get; private set; } = CallOwner.None;
+    public int HandsPlayed { get; private set; }
 
     public TrucoState TrucoState => trucoManager.TrucoState;
     public EnvidoState EnvidoState => envidoManager.EnvidoState;
+    public bool IsPaused => pauseManager.IsPaused;
 
-    public bool TrucoPlayedThisRound => trucoManager.TrucoPlayedThisRound;
-    public bool EnvidoResolved => envidoManager.EnvidoResolved;
-
-    public int CurrentHandPoints => scoreManager.CurrentHandPoints;
-    
-    private int _handsPlayedThisRun = 0;
-    private bool _playerIsDealer = false;
-    private GameState _stateBeforeCall = GameState.PlayerTurn;
-
-    public event Action OnRoundEnd;
-    public event Action OnNewHand;
-
+    private CallOwner _turnOwnerBeforeCall = CallOwner.None;
+    private CallOwner _suspendedTrucoOwner = CallOwner.None;
     private Coroutine _enemyTurnCoroutine;
 
+    public void SetHandsPlayed(int handsPlayed) => HandsPlayed = handsPlayed;
 
-    // ── Coroutine helpers ──────────────────────────────────────────
-
-    public void ScheduleEnemyTurn(float delay)
+    public bool CanAct(CallOwner owner)
     {
-        if (_enemyTurnCoroutine != null)
-            StopCoroutine(_enemyTurnCoroutine);
-        _enemyTurnCoroutine = StartCoroutine(EnemyTurnCoroutine(delay));
-    }
+        if (IsPaused)
+            return false;
 
-    public void CancelEnemyTurn()
-    {
-        if (_enemyTurnCoroutine != null)
+        return owner switch
         {
-            StopCoroutine(_enemyTurnCoroutine);
-            _enemyTurnCoroutine = null;
-        }
+            CallOwner.Player => CurrentState == GameState.PlayerTurn,
+            CallOwner.Enemy => CurrentState == GameState.EnemyTurn,
+            _ => false
+        };
     }
 
-    private IEnumerator EnemyTurnCoroutine(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        _enemyTurnCoroutine = null;
-    
-        if (CurrentState == GameState.HandOver) yield break; 
-    
-        SetState(GameState.EnemyTurn);
-        enemyAI.RespondToPlayer(this);
-    }
-
-    // ── Hand ───────────────────────────────────────────────────────
+    public bool IsFirstRound() => cardManager.IsFirstRound();
+    public bool CanPlayCard() => CanAct(CallOwner.Player) && CurrentCall == CallType.None;
+    public bool CanFold() => CanAct(CallOwner.Player);
+    public bool CanRespondToCall(CallOwner owner) => CanAct(owner) && CurrentCall != CallType.None && CallOwner != owner;
+    public bool HasPendingCall(CallType call, CallOwner owner) => CurrentCall == call && CallOwner == owner;
+    public bool CanSingTruco(CallOwner owner) => trucoManager.CanSing(owner);
+    public bool CanRaiseTruco(CallOwner owner) => trucoManager.CanRaise(owner);
+    public bool CanSingEnvido(CallOwner owner, EnvidoState type) => envidoManager.CanSing(owner, type);
 
     public void StartNewHand()
     {
         CancelEnemyTurn();
         scoreManager.Reset();
+        ClearCall();
 
-        CurrentCall = CallType.None;
-        CallOwner = CallOwner.None;
-
-        _playerIsDealer = (_handsPlayedThisRun % 2) == 0;
-        bool playerIsMano = !_playerIsDealer;
+        bool playerIsMano = HandsPlayed % 2 != 0;
 
         trucoManager.ResetHand();
         envidoManager.ResetHand();
         cardManager.ResetHand(playerIsMano);
-
         hand.DealCards();
 
-        RunManager.Instance.Gauchos.SetContext(hand: hand.InitialPlayerHand);
-        RunManager.Instance.UpdateGameEvent(GameEvents.RoundStart);
+        gauchosManager.SetContext(hand: hand.InitialPlayerHand);
+        gauchosManager.Trigger(GauchoTrigger.RoundStart);
 
-        SetState(playerIsMano ? GameState.PlayerTurn : GameState.EnemyTurn);
-
-        if (CurrentState == GameState.EnemyTurn)
-            ScheduleEnemyTurn(1f);
-
-        OnNewHand?.Invoke();
+        if (playerIsMano)
+            StartPlayerTurn();
+        else
+            StartEnemyTurn();
     }
 
-    // ── Player actions ─────────────────────────────────────────────
-
-    public void PlayerSingsTruco() => trucoManager.PlayerSingsTruco();
-    public void PlayerSingsRetruco() => trucoManager.PlayerSingsRetruco();
-    public void PlayerSingsValeCuatro() => trucoManager.PlayerSingsValeCuatro();
-    public void PlayerSingsEnvido(EnvidoState type) => envidoManager.PlayerSingsEnvido(type);
-
-    public void PlayerAccepts()
+    public void StartPlayerTurn()
     {
-        if (CurrentState != GameState.PlayerTurn)
-            return;
-        if (CurrentCall == CallType.Truco)
-            trucoManager.PlayerAcceptsTruco();
-        else if (CurrentCall == CallType.Envido)
-            envidoManager.PlayerAcceptsEnvido();
+        CancelEnemyTurn();
+        SetState(GameState.PlayerTurn);
     }
 
-    public void PlayerDenies()
+    public void StartEnemyTurn()
     {
-        if (CurrentState != GameState.PlayerTurn)
-            return;
-        if (CurrentCall == CallType.Truco)
-            trucoManager.PlayerDeniesTruco();
-        else if (CurrentCall == CallType.Envido)
-            envidoManager.PlayerDeniesEnvido();
+        SetState(GameState.EnemyTurn);
+        ScheduleEnemyTurn(_enemyTurnDelay);
     }
+
+    public void PlayerPlaysCard(Card card)
+    {
+        if (CanPlayCard())
+            cardManager.PlayerPlaysCard(card);
+    }
+
+    public void PlayerSingsTruco() => trucoManager.Sing(CallOwner.Player);
+    public void PlayerRaisesTruco() => trucoManager.Raise(CallOwner.Player);
+    public void PlayerSingsEnvido(EnvidoState type) => envidoManager.Sing(CallOwner.Player, type);
+    public void PlayerAccepts() => AcceptCall(CallOwner.Player);
+    public void PlayerDenies() => DenyCall(CallOwner.Player);
 
     public void PlayerFolds()
     {
-        if (CurrentState != GameState.PlayerTurn)
+        if (!CanFold())
             return;
 
         uiConsole.Write("Me voy al mazo..", ConsoleOwner.Player);
         EndRound(false);
     }
 
-    // ── Enemy actions ──────────────────────────────────────────────
-
-    public void EnemySingsTruco() => trucoManager.EnemySingsTruco();
-    public void EnemyRaisesTruco() => trucoManager.EnemyRaisesTruco();
-    public void EnemySingsEnvido(EnvidoState type) => envidoManager.EnemySingsEnvido(type);
-
-    public void EnemyAccepts()
+    public void EnemyPlaysCard(Card card)
     {
-        if (CurrentCall == CallType.Truco)
-            trucoManager.EnemyAcceptsTruco();
-        else if (CurrentCall == CallType.Envido)
-            envidoManager.EnemyAcceptsEnvido();
+        if (CanAct(CallOwner.Enemy) && CurrentCall == CallType.None)
+            cardManager.EnemyPlaysCard(card);
     }
 
-    public void EnemyDenies()
-    {
-        if (CurrentCall == CallType.Truco)
-            trucoManager.EnemyDeniesTruco();
-        else if (CurrentCall == CallType.Envido)
-            envidoManager.EnemyDeniesEnvido();
-    }
+    public void EnemySingsTruco() => trucoManager.Sing(CallOwner.Enemy);
+    public void EnemyRaisesTruco() => trucoManager.Raise(CallOwner.Enemy);
+    public void EnemySingsEnvido(EnvidoState type) => envidoManager.Sing(CallOwner.Enemy, type);
+    public void EnemyAccepts() => AcceptCall(CallOwner.Enemy);
+    public void EnemyDenies() => DenyCall(CallOwner.Enemy);
 
     public void EnemyFolds()
     {
+        if (!CanAct(CallOwner.Enemy))
+            return;
+
         uiConsole.Write("Me voy al mazo...", ConsoleOwner.Enemy);
         EndRound(true);
     }
 
-    public void EnemyPlaysCard(Card card) => cardManager.EnemyPlaysCard(card);
+    public void StartCall(CallType call, CallOwner owner)
+    {
+        if (CurrentCall == CallType.None)
+            _turnOwnerBeforeCall = owner;
+        else if (CurrentCall == CallType.Truco && call == CallType.Envido)
+            _suspendedTrucoOwner = CallOwner;
 
-    // ── Round end ──────────────────────────────────────────────────
+        SetCall(call, owner);
+    }
+
+    public void ResolveCall()
+    {
+        CallOwner suspendedTrucoOwner = _suspendedTrucoOwner;
+        ClearCall();
+
+        if (suspendedTrucoOwner != CallOwner.None)
+        {
+            SetCall(CallType.Truco, suspendedTrucoOwner);
+            return;
+        }
+
+        if (_turnOwnerBeforeCall == CallOwner.Enemy)
+            StartEnemyTurn();
+        else
+            StartPlayerTurn();
+    }
 
     public void EndRound(bool playerWon)
     {
+        if (CurrentState == GameState.HandOver)
+            return;
+
         CancelEnemyTurn();
+        ClearCall();
         SetState(GameState.HandOver);
 
         if (playerWon)
@@ -180,67 +177,95 @@ public class GameManager : MonoBehaviour
             scoreManager.AddRoundWonPoints();
             AudioEvents.RaisePlaySFX(_roundWonSound);
             if (TrucoState != TrucoState.None)
-                RunManager.Instance.UpdateGameEvent(GameEvents.WinTruco);
+                gauchosManager.Trigger(GauchoTrigger.WinTruco);
         }
         else
         {
             uiConsole.Write("The enemy won the hand", ConsoleOwner.Enemy);
             AudioEvents.RaisePlaySFX(_roundLostSound);
             if (TrucoState != TrucoState.None)
-                RunManager.Instance.UpdateGameEvent(GameEvents.LoseTruco);
+                gauchosManager.Trigger(GauchoTrigger.LoseTruco);
         }
 
-        RunManager.Instance.Gauchos.SetContext(
-            hand: hand.InitialPlayerHand,
-            wonLastRound: playerWon
-        );
-        RunManager.Instance.UpdateGameEvent(GameEvents.ScoreCalculation);
-        RunManager.Instance.UpdateGameEvent(GameEvents.RoundEnd);
+        gauchosManager.SetContext(hand: hand.InitialPlayerHand, wonLastRound: playerWon);
+        gauchosManager.Trigger(GauchoTrigger.ScoreCalculation);
+        gauchosManager.Trigger(GauchoTrigger.RoundEnd);
 
         scoreManager.NotifyFinalScore();
-        RunManager.Instance.Gauchos.OnRoundEnd_ResetGauchos();
+        gauchosManager.ResetHandActivations();
 
-        _handsPlayedThisRun++;
-        OnRoundEnd?.Invoke();
+        HandsPlayed++;
+        GameplayEvents.RaiseHandEnded(playerWon);
     }
 
-    // ── Call helpers ───────────────────────────────────────────────
-
-    public void WaitEnemyResponse()
+    private void AcceptCall(CallOwner owner)
     {
-        _stateBeforeCall = GameState.PlayerTurn;
-        CancelEnemyTurn();
-        SetState(GameState.WaitingEnemyResponse);
-        ScheduleEnemyTurn(1.5f);
+        if (CurrentCall == CallType.Truco)
+            trucoManager.Accept(owner);
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.Accept(owner);
     }
 
-    public void ResolveCallEnd()
+    private void DenyCall(CallOwner owner)
     {
-        if (_stateBeforeCall == GameState.EnemyTurn)
-        {
-            CancelEnemyTurn();
-            SetState(GameState.EnemyTurn);
-            ScheduleEnemyTurn(1f);
-        }
-        else
-        {
-            CancelEnemyTurn();
-            cardManager.AllowEnemyToPlay();
-        }
+        if (CurrentCall == CallType.Truco)
+            trucoManager.Deny(owner);
+        else if (CurrentCall == CallType.Envido)
+            envidoManager.Deny(owner);
     }
 
-    public void SetCurrentCall(CallType call, CallOwner owner)
+    private void SetCall(CallType call, CallOwner owner)
     {
         CurrentCall = call;
         CallOwner = owner;
+
+        if (owner == CallOwner.Player)
+        {
+            SetState(GameState.EnemyTurn);
+            ScheduleEnemyTurn(_enemyResponseDelay);
+        }
+        else
+        {
+            StartPlayerTurn();
+        }
     }
 
-    public void SetStateBeforeCall(GameState state) => _stateBeforeCall = state;
+    private void ClearCall()
+    {
+        CurrentCall = CallType.None;
+        CallOwner = CallOwner.None;
+        _suspendedTrucoOwner = CallOwner.None;
+    }
 
-    public void SetState(GameState state) => CurrentState = state;
-    
+    private void SetState(GameState state)
+    {
+        CurrentState = state;
+        GameplayEvents.RaiseGameStateChanged();
+    }
 
-    // ── Helpers ────────────────────────────────────────────────────
+    private void ScheduleEnemyTurn(float delay)
+    {
+        CancelEnemyTurn();
+        _enemyTurnCoroutine = StartCoroutine(EnemyTurnCoroutine(delay));
+    }
 
-    public bool IsFirstRound() => cardManager.IsFirstRound();
+    private void CancelEnemyTurn()
+    {
+        if (_enemyTurnCoroutine == null)
+            return;
+
+        StopCoroutine(_enemyTurnCoroutine);
+        _enemyTurnCoroutine = null;
+    }
+
+    private IEnumerator EnemyTurnCoroutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        _enemyTurnCoroutine = null;
+
+        if (CurrentState != GameState.EnemyTurn)
+            yield break;
+
+        enemyAI.TakeAction(this);
+    }
 }

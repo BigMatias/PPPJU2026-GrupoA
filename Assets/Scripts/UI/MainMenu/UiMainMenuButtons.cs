@@ -1,7 +1,7 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+
 public class UiMainMenuButtons : MonoBehaviour
 {
     [Header("Canvas references")]
@@ -11,6 +11,7 @@ public class UiMainMenuButtons : MonoBehaviour
 
     [Header("Buttons reference")]
     [SerializeField] private Button playBtn;
+    [SerializeField] private Button continueBtn;
     [SerializeField] private Button settingsBtn;
     [SerializeField] private Button tutorialBtn;
     [SerializeField] private Button creditsBtn;
@@ -18,80 +19,82 @@ public class UiMainMenuButtons : MonoBehaviour
     [SerializeField] private Button settingsBtnBack;
     [SerializeField] private Button creditsBtnBack;
 
-    [Header("Sounds")]
-    [SerializeField] private AudioClip buttonClickSfx;
-    [SerializeField] private AudioClip buttonHoverSfx;
+    [Header("Scenes")]
+    [SerializeField] private string gameScene = "MainScene";
+    [SerializeField] private string tutorialScene = "Tutorial";
+
     private void Awake()
     {
-        playBtn.onClick.AddListener(PlayGame);
+        playBtn.onClick.AddListener(NewGame);
+        continueBtn.onClick.AddListener(ContinueGame);
         settingsBtn.onClick.AddListener(OpenSettings);
         tutorialBtn.onClick.AddListener(GoToTutorialScreen);
         creditsBtn.onClick.AddListener(OpenCredits);
         quitBtn.onClick.AddListener(QuitGame);
         settingsBtnBack.onClick.AddListener(CloseSettings);
         creditsBtnBack.onClick.AddListener(CloseCredits);
-        AddHoverSound(playBtn);
-        AddHoverSound(settingsBtn);
-        AddHoverSound(creditsBtn);
-        AddHoverSound(quitBtn);
-        AddHoverSound(settingsBtnBack);
-        AddHoverSound(creditsBtnBack);
     }
+
+    private void Start()
+    {
+        continueBtn.interactable = SaveManager.HasValidSave();
+    }
+
     private void OnDestroy()
     {
-        playBtn.onClick.RemoveAllListeners();
-        settingsBtn.onClick.RemoveAllListeners();
-        tutorialBtn.onClick.RemoveAllListeners();
-        quitBtn.onClick.RemoveAllListeners();
-        settingsBtnBack.onClick.RemoveAllListeners();
-        creditsBtnBack.onClick.RemoveAllListeners();
+        playBtn.onClick.RemoveListener(NewGame);
+        continueBtn.onClick.RemoveListener(ContinueGame);
+        settingsBtn.onClick.RemoveListener(OpenSettings);
+        tutorialBtn.onClick.RemoveListener(GoToTutorialScreen);
+        creditsBtn.onClick.RemoveListener(OpenCredits);
+        quitBtn.onClick.RemoveListener(QuitGame);
+        settingsBtnBack.onClick.RemoveListener(CloseSettings);
+        creditsBtnBack.onClick.RemoveListener(CloseCredits);
     }
-    private void PlayGame()
+
+    private void NewGame()
     {
-        SceneManager.LoadScene("MainScene");
+        SaveManager.ContinueRequested = false;
+        SceneManager.LoadScene(gameScene);
     }
-    private void OpenSettings() 
+
+    private void ContinueGame()
+    {
+        if (!SaveManager.HasValidSave())
+        {
+            continueBtn.interactable = false;
+            return;
+        }
+
+        SaveManager.ContinueRequested = true;
+        SceneManager.LoadScene(gameScene);
+    }
+
+    private void OpenSettings()
     {
         settingsCanvas.SetActive(true);
         mainCanvas.SetActive(false);
     }
 
-    private void GoToTutorialScreen() => SceneManager.LoadScene("Tutorial");
+    private void GoToTutorialScreen() => SceneManager.LoadScene(tutorialScene);
 
     private void OpenCredits()
     {
         creditsCanvas.SetActive(true);
         mainCanvas.SetActive(false);
     }
-    private void QuitGame()
-    {
-        Application.Quit();
-    }
+
+    private void QuitGame() => Application.Quit();
+
     private void CloseSettings()
     {
-        AudioEvents.RaisePlayUI(buttonClickSfx);
         settingsCanvas.SetActive(false);
         mainCanvas.SetActive(true);
     }
+
     private void CloseCredits()
     {
-        AudioEvents.RaisePlayUI(buttonClickSfx);
         creditsCanvas.SetActive(false);
         mainCanvas.SetActive(true);
-    }
-    private void AddHoverSound(Button button)
-    {
-        EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>();
-        if (trigger == null)
-            trigger = button.gameObject.AddComponent<EventTrigger>();
-
-        EventTrigger.Entry entry = new EventTrigger.Entry();
-        entry.eventID = EventTriggerType.PointerEnter;
-        entry.callback.AddListener((eventData) =>
-        {
-            AudioEvents.RaisePlayUI(buttonHoverSfx);
-        });
-
-        trigger.triggers.Add(entry);
     }
 }

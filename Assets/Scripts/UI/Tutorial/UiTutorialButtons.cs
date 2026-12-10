@@ -15,8 +15,8 @@ public class UiTutorialButtons : MonoBehaviour
 
     private void OnDestroy()
     {
-        _btnGoToMainMenu.onClick.RemoveAllListeners();
-        _btnExitGame.onClick.RemoveAllListeners();
+        _btnGoToMainMenu.onClick.RemoveListener(MainMenuClicked);
+        _btnExitGame.onClick.RemoveListener(ExitGameClicked);
     }
 
     private void MainMenuClicked() => SceneManager.LoadScene("MainMenu");

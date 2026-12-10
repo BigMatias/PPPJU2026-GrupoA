@@ -151,6 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb474f4a4ed85964d876779bb07ef41d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIHUD
+  _gm: {fileID: 2084428199}
   _trucoButton: {fileID: 1887211767}
   _retrucoButton: {fileID: 1863310943}
   _valeCuatroButton: {fileID: 804704854}
@@ -292,6 +293,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67109deaf1813ab40b739400966289c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  _hand: {fileID: 1332006912}
+  _playCardChance: 40
+  _singTrucoThreshold: 60
+  _singEnvidoThreshold: 80
+  _rejectChance: 30
+  _acceptThreshold: 70
 --- !u!1 &42714916
 GameObject:
   m_ObjectHideFlags: 0
@@ -1414,6 +1421,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ab399e28bceb12488cb7de585821205, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiPause
+  _pauseManager: {fileID: 2084428201}
   _btnPause: {fileID: 1337763118}
   _panelPause: {fileID: 1214571619}
   _panelSettings: {fileID: 1100098909}
@@ -1422,6 +1430,7 @@ MonoBehaviour:
   _btnSettingsBack: {fileID: 1908943975}
   _btnMainMenu: {fileID: 586962994}
   _btnExit: {fileID: 1139389727}
+  _mainMenuScene: MainMenu
   _pauseOnSound: {fileID: 8300000, guid: 80f3784a105b0ba4aaa2b91a0155435c, type: 3}
   _pauseOffSound: {fileID: 8300000, guid: bf44c9b3cb8963342b9bee0767796ea8, type: 3}
 --- !u!114 &135862407
@@ -5365,6 +5374,9 @@ MonoBehaviour:
   _text: {fileID: 346528421}
   _btnMainMenu: {fileID: 1557250388}
   _btnExit: {fileID: 1700068051}
+  _winText: YOU WIN!!!
+  _loseText: YOU LOSE...
+  _mainMenuScene: MainMenu
 --- !u!114 &937262205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6466,11 +6478,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc34ecf68905fdc4c933fb4aff1d8d82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Cheats
+  _roundManager: {fileID: 2084428200}
+  _moneySystem: {fileID: 2084428191}
+  _pauseManager: {fileID: 2084428201}
+  _cheatMoney: 99999
   _keyWin: 112
   _keyLose: 108
   _keyMoney: 13
-  _keyAccept: 0
-  _keyDeny: 0
 --- !u!4 &1059285912
 Transform:
   m_ObjectHideFlags: 0
@@ -7491,6 +7505,7 @@ MonoBehaviour:
   _shopPanel: {fileID: 1452984584}
   _moneyText: {fileID: 1364240320}
   _continueButton: {fileID: 509945134}
+  _shopManager: {fileID: 2084428190}
 --- !u!1001 &1279776191
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7837,6 +7852,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c14cbd29a39c6f4d8d4c530d480acca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerActions
+  _gameManager: {fileID: 2084428199}
+  _hand: {fileID: 1332006912}
 --- !u!224 &1324697351 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6502970806789686222, guid: bc0bafef4aa374a48a0c7feda3eb3723, type: 3}
@@ -7947,8 +7964,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hand
   deck: {fileID: 1206497613}
-  playerActions: {fileID: 1311449877}
-  enemyAI: {fileID: 25719842}
   cardPrefab: {fileID: 3720970508354619047, guid: 28ea5cd809fa8084abfbd2214c8b4445, type: 3}
   playerHandContainers:
   - {fileID: 1449759228}
@@ -8723,6 +8738,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiPoints
   _timeShowingPoints: 1
+  _liveScoreDuration: 0.75
+  _totalScoreDuration: 1.5
   _textNeededPoints: {fileID: 661188486}
   _textTotalPoints: {fileID: 2107553509}
   _textPoints: {fileID: 1108166749}
@@ -8731,8 +8748,6 @@ MonoBehaviour:
   _textMesa: {fileID: 1892685245}
   _textChico: {fileID: 1997494839}
   _textManosRestantes: {fileID: 1830774317}
-  _scoreManager: {fileID: 2084428202}
-  _rm: {fileID: 2084428200}
 --- !u!1001 &1388049478
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12429,7 +12444,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopManager
   _uiShop: {fileID: 1247546382}
-  _gauchossSectionParent: {fileID: 490558014}
+  _moneySystem: {fileID: 2084428191}
+  _gauchosManager: {fileID: 2084428192}
+  _deck: {fileID: 1206497613}
+  _gauchosSectionParent: {fileID: 490558014}
   _gauchoSlots: 3
   _rerollCost: 5
   _gauchosPool:
@@ -12517,6 +12535,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44a56c22efb19c54f9f8f9072467dcf5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GauchosManager
+  _scoreManager: {fileID: 2084428202}
+  _maxGauchos: 4
 --- !u!114 &2084428193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12529,6 +12549,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c01e8ad065d6f3488fd509f1679e83b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
+  _deck: {fileID: 1206497613}
+  _gameManager: {fileID: 2084428199}
+  _roundManager: {fileID: 2084428200}
+  _scoreManager: {fileID: 2084428202}
+  _moneySystem: {fileID: 2084428191}
+  _gauchosManager: {fileID: 2084428192}
+  _shopManager: {fileID: 2084428190}
 --- !u!4 &2084428194
 Transform:
   m_ObjectHideFlags: 0
@@ -12558,9 +12585,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardManager
   _gm: {fileID: 2084428199}
   _scoreManager: {fileID: 2084428202}
-  _runData: {fileID: 11400000, guid: 99fc9c7a7e9217b4390352278560a3f8, type: 2}
-  _playerActions: {fileID: 1311449877}
-  _enemyAI: {fileID: 25719842}
+  _gauchosManager: {fileID: 2084428192}
   _hand: {fileID: 1332006912}
   _cardPlaceSound: {fileID: 8300000, guid: cf3ada218297a194cb4f87a337e3c2a8, type: 3}
 --- !u!114 &2084428197
@@ -12576,9 +12601,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnvidoManager
   _gm: {fileID: 2084428199}
-  _runData: {fileID: 11400000, guid: 99fc9c7a7e9217b4390352278560a3f8, type: 2}
   _uiConsole: {fileID: 42714921}
   _scoreManager: {fileID: 2084428202}
+  _gauchosManager: {fileID: 2084428192}
   _hand: {fileID: 1332006912}
   _envidoSound: {fileID: 0}
   _realEnvidoSound: {fileID: 0}
@@ -12600,7 +12625,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrucoManager
   _gm: {fileID: 2084428199}
-  _runData: {fileID: 11400000, guid: 99fc9c7a7e9217b4390352278560a3f8, type: 2}
   _uiConsole: {fileID: 42714921}
   _scoreManager: {fileID: 2084428202}
   _trucoSound: {fileID: 0}
@@ -12620,15 +12644,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   enemyAI: {fileID: 25719842}
-  runData: {fileID: 11400000, guid: 99fc9c7a7e9217b4390352278560a3f8, type: 2}
-  playerActions: {fileID: 1311449877}
   uiConsole: {fileID: 42714921}
   hand: {fileID: 1332006912}
-  hud: {fileID: 25242166}
   trucoManager: {fileID: 2084428198}
   envidoManager: {fileID: 2084428197}
   cardManager: {fileID: 2084428195}
   scoreManager: {fileID: 2084428202}
+  gauchosManager: {fileID: 2084428192}
+  pauseManager: {fileID: 2084428201}
+  _enemyTurnDelay: 1
+  _enemyResponseDelay: 1.5
   _roundWonSound: {fileID: 8300000, guid: cdb98a94caaef1042bddb8318ebc74ea, type: 3}
   _roundLostSound: {fileID: 8300000, guid: 361c719d23c3159489e016d982abbd43, type: 3}
 --- !u!114 &2084428200
@@ -12644,7 +12669,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoundManager
   _gameManager: {fileID: 2084428199}
+  _runManager: {fileID: 2084428193}
+  _scoreManager: {fileID: 2084428202}
+  _moneySystem: {fileID: 2084428191}
+  _shopManager: {fileID: 2084428190}
   _runData: {fileID: 11400000, guid: 99fc9c7a7e9217b4390352278560a3f8, type: 2}
+  _nextHandDelay: 2
   _winGameSound: {fileID: 0}
   _loseGameSound: {fileID: 0}
 --- !u!114 &2084428201

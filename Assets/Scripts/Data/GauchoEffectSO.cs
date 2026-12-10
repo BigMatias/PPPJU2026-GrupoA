@@ -1,13 +1,8 @@
-﻿using UnityEngine;
-
-/* ----- FACU -----
- * Como una FSM, pero solo con Execute() por ahora
- * Es para que todos los gauchos compartan la misma clase, casi como si fuese una interfaz :p
- */
+using UnityEngine;
 
 public abstract class GauchoEffectSO : ScriptableObject
 {
-    public GameEvents triggerEvent = GameEvents.ScoreCalculation;
+    public GauchoTrigger triggerEvent = GauchoTrigger.ScoreCalculation;
     public bool oncePerHand = true;
     public abstract bool Execute(GauchoContext context, GauchoInstance owner);
 }

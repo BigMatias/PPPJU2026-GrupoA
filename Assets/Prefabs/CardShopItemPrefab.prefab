@@ -600,6 +600,7 @@ MonoBehaviour:
   _cardImage: {fileID: 5277258467464850120}
   _textName: {fileID: 6637272243288970322}
   _textCost: {fileID: 2668223477945343661}
+  _btnBuy: {fileID: 3248535132424241012}
 --- !u!1 &6235059545262404493
 GameObject:
   m_ObjectHideFlags: 0

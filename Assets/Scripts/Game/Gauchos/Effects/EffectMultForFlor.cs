@@ -10,19 +10,11 @@ public class EffectMultForFlor : GauchoEffectSO
         if (context.hand == null || context.hand.Count < 3)
             return false;
 
-        if (context.hand[0]?.cardDataSO == null || 
-            context.hand[1]?.cardDataSO == null || 
-            context.hand[2]?.cardDataSO == null)
+        Suit suit = context.hand[0].cardDataSO.suit;
+        if (context.hand[1].cardDataSO.suit != suit || context.hand[2].cardDataSO.suit != suit)
             return false;
 
-        if (context.hand[0].cardDataSO.suit == context.hand[1].cardDataSO.suit && 
-            context.hand[0].cardDataSO.suit == context.hand[2].cardDataSO.suit)
-        {
-            context.scoreMng.AddMult(_bonus);
-            Debug.Log("Suit mult for FLOR effect was successful");
-            return true;
-        }
-
-        return false;
+        context.scoreMng.AddMult(_bonus);
+        return true;
     }
 }
