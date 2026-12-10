@@ -10,6 +10,11 @@ using UnityEngine;
  * Este script deberia ir en el mismo GO que los managers, asi hace getComponent o addComponent de todos
 */
 
+[RequireComponent(typeof(CardSwapManager), typeof(GauchosManager), typeof(ShopManager))]
+[RequireComponent(typeof(MoneySystem), typeof(RoundManager), typeof(ScoreManager))]
+[RequireComponent(typeof(GameManager), typeof(TrucoManager), typeof(EnvidoManager))]
+[RequireComponent(typeof(PauseManager))]
+
 public class RunManager : MonoBehaviour
 {
     public static RunManager Instance;
@@ -39,12 +44,13 @@ public class RunManager : MonoBehaviour
         GauchoContext = new();
         GameEvent = GameEvents.None;
         Deck = FindFirstObjectByType<Deck>();
+
+        CardSwapManager = GetComponent<CardSwapManager>();
         Gauchos = GetComponent<GauchosManager>();
         ShopManager = GetComponent<ShopManager>();
         MoneySystem = GetComponent<MoneySystem>();
         RoundManager = GetComponent<RoundManager>();
         ScoreManager = GetComponent<ScoreManager>();
-        CardSwapManager = GetComponent<CardSwapManager>();
         GameManager = GetComponent<GameManager>();
         TrucoManager = GetComponent<TrucoManager>();
         EnvidoManager = GetComponent<EnvidoManager>();
