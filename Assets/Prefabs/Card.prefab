@@ -50,9 +50,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardView
   flippedCardImage: {fileID: 21300000, guid: bbbe59572da410946899b1766ca0233a, type: 3}
-  _maxSize: {x: 0.7, y: 0.7, z: 0.7}
+  _maxIncreaseInSize: 1.3
   _time: 0.5
+  _tableSize: {x: 1, y: 1, z: 1}
   _particles: {fileID: 3184425085369265105}
+  _outlineColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _outlineScale: 1.04
 --- !u!212 &6468588641115485497
 SpriteRenderer:
   serializedVersion: 2
@@ -79,7 +82,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 9e05eef9a93e92042a690f6e698e76ef, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
