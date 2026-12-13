@@ -1,18 +1,17 @@
 Shader "Custom/HolographicCard"
 {
-    Properties
+    Properties // "Values" that are gonna be seen in the inspector
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _HoloIntensity ("Holo Intensity", Range(0, 1)) = 0.0
-        _TiltOffset ("Tilt Offset", Vector) = (0, 0, 0, 0)
         _Speed ("Rainbow Speed", Float) = 0.5
         _Scale ("Pattern Scale", Float) = 6.0
     }
 
     SubShader
     {
-        Tags
+        Tags // Properties of the shader
         {
             "Queue" = "Transparent"
             "IgnoreProjector" = "True"
@@ -82,20 +81,20 @@ Shader "Custom/HolographicCard"
             {
                 half4 texColor = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv) * IN.color;
 
-                // Onda diagonal que reacciona al tiempo y a la posición del mouse (_TiltOffset)
-                float2 shiftedUV = IN.uv + _TiltOffset.xy;
+                // Wave
+                float2 shiftedUV = IN.uv;
                 float wave = sin((shiftedUV.x + shiftedUV.y) * _Scale + _Time.y * _Speed) * 0.5 + 0.5;
                 float wave2 = cos((shiftedUV.x - shiftedUV.y) * (_Scale * 1.5) - _Time.y * _Speed) * 0.5 + 0.5;
 
-                // Color arcoíris
+                // Rainbow
                 float hue = frac((shiftedUV.x * 0.7 + shiftedUV.y * 0.5) + wave * 0.35 + _Time.y * 0.15);
                 float3 rainbow = HueToRGB(hue);
 
-                // Destello especular tipo foil/holograma
+                // Specular sparkle
                 float sparkle = smoothstep(0.45, 0.95, wave * wave2);
                 float3 holoEffect = rainbow * (0.4 + sparkle * 1.2);
 
-                // Mezcla el color original de la carta con el brillo holográfico
+                // Mix color with rainbow
                 texColor.rgb += holoEffect * _HoloIntensity * texColor.a;
 
                 return texColor;

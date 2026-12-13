@@ -42,7 +42,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _EnableExternalAlpha: 0
-    - _HoloIntensity: 1
+    - _HoloIntensity: 0
     - _Scale: 6
     - _Speed: 0.5
     - _ZWrite: 0

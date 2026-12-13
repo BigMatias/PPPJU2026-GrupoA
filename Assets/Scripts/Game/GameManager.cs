@@ -199,7 +199,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        cardManager.PlayerPlaysCard(cardView.card);
+        cardManager.PlayerPlaysCard(cardView._card);
     }
 
     private void SetCall(CallType call, CallOwner owner)
