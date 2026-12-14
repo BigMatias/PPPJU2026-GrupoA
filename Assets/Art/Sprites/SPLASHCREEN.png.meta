@@ -1,0 +1,1079 @@
+fileFormatVersion: 2
+guid: 057ae9c00df5a0347a7e250f14adc601
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7899629060587941838
+    second: SPLASHCREEN_0
+  - first:
+      213: -7562722861861327269
+    second: SPLASHCREEN_1
+  - first:
+      213: 522784299666751816
+    second: SPLASHCREEN_2
+  - first:
+      213: 5763221316190229492
+    second: SPLASHCREEN_3
+  - first:
+      213: 1537244932684738036
+    second: SPLASHCREEN_4
+  - first:
+      213: 5884645601513728251
+    second: SPLASHCREEN_5
+  - first:
+      213: 2671114392447965714
+    second: SPLASHCREEN_6
+  - first:
+      213: -4695404593140956529
+    second: SPLASHCREEN_7
+  - first:
+      213: -7421606185912344808
+    second: SPLASHCREEN_8
+  - first:
+      213: -7396421620446095626
+    second: SPLASHCREEN_9
+  - first:
+      213: -11908750179059716
+    second: SPLASHCREEN_10
+  - first:
+      213: -8880325006796718038
+    second: SPLASHCREEN_11
+  - first:
+      213: -7088782911402806730
+    second: SPLASHCREEN_12
+  - first:
+      213: 8794179537623993348
+    second: SPLASHCREEN_13
+  - first:
+      213: -2286975112851065583
+    second: SPLASHCREEN_14
+  - first:
+      213: -4471299257641523390
+    second: SPLASHCREEN_15
+  - first:
+      213: 4055614510376867006
+    second: SPLASHCREEN_16
+  - first:
+      213: -5640175988744679328
+    second: SPLASHCREEN_17
+  - first:
+      213: 1962515284240743766
+    second: SPLASHCREEN_18
+  - first:
+      213: -7845879746229276559
+    second: SPLASHCREEN_19
+  - first:
+      213: 2950200892113121272
+    second: SPLASHCREEN_20
+  - first:
+      213: 2385794081351323143
+    second: SPLASHCREEN_21
+  - first:
+      213: -9008578410626126419
+    second: SPLASHCREEN_22
+  - first:
+      213: -3566284984758598352
+    second: SPLASHCREEN_23
+  - first:
+      213: -6091821065699727977
+    second: SPLASHCREEN_24
+  - first:
+      213: 7895470501186146198
+    second: SPLASHCREEN_25
+  - first:
+      213: -1787859293378476134
+    second: SPLASHCREEN_26
+  - first:
+      213: -3586094595685295029
+    second: SPLASHCREEN_27
+  - first:
+      213: -6124707255410606805
+    second: SPLASHCREEN_28
+  - first:
+      213: -6728245234852930337
+    second: SPLASHCREEN_29
+  - first:
+      213: -5551393671496861997
+    second: SPLASHCREEN_30
+  - first:
+      213: 4776052082340083472
+    second: SPLASHCREEN_31
+  - first:
+      213: -6186739825089409901
+    second: SPLASHCREEN_32
+  - first:
+      213: 8983082896589003221
+    second: SPLASHCREEN_33
+  - first:
+      213: 932926871450358661
+    second: SPLASHCREEN_34
+  - first:
+      213: 4122178612622148892
+    second: SPLASHCREEN_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SPLASHCREEN_0
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 158
+        width: 34
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2309d423931ee5290800000000000000
+      internalID: -7899629060587941838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 158
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5ea70c40afcb0790800000000000000
+      internalID: -7562722861861327269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_2
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 157
+        width: 37
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841c9cbfc8d414700800000000000000
+      internalID: 522784299666751816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_3
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 157
+        width: 41
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f35a7190431bff40800000000000000
+      internalID: 5763221316190229492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_4
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 158
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fd61712f14655510800000000000000
+      internalID: 1537244932684738036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_5
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 158
+        width: 40
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf86a431ff57aa150800000000000000
+      internalID: 5884645601513728251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_6
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 157
+        width: 39
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21a5b444364b11520800000000000000
+      internalID: 2671114392447965714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_7
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 157
+        width: 40
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f82881d566296deb0800000000000000
+      internalID: -4695404593140956529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_8
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 158
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81f5ad9ce78210990800000000000000
+      internalID: -7421606185912344808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_9
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 158
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f69a4069b1aa5990800000000000000
+      internalID: -7396421620446095626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_10
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 158
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf7bbd70e01b5dff0800000000000000
+      internalID: -11908750179059716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_11
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 158
+        width: 36
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a200ddfc47fb2c480800000000000000
+      internalID: -8880325006796718038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_12
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 98
+        width: 36
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 632f9f300859f9d90800000000000000
+      internalID: -7088782911402806730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_13
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 137
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40c461722b33b0a70800000000000000
+      internalID: 8794179537623993348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_14
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 97
+        width: 33
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1157a5470480340e0800000000000000
+      internalID: -2286975112851065583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_15
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 97
+        width: 41
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2472fcfd301c2f1c0800000000000000
+      internalID: -4471299257641523390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_16
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 98
+        width: 46
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb4deecd8ef684830800000000000000
+      internalID: 4055614510376867006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_17
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 98
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0609f2832d11ab1b0800000000000000
+      internalID: -5640175988744679328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_18
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 98
+        width: 17
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65db17fc0414c3b10800000000000000
+      internalID: 1962515284240743766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_19
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 98
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1707297a0f5dd1390800000000000000
+      internalID: -7845879746229276559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_20
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 98
+        width: 75
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ff617e941831f820800000000000000
+      internalID: 2950200892113121272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_21
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 98
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70ecc26931b0c1120800000000000000
+      internalID: 2385794081351323143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_22
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 98
+        width: 40
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dad606f3aa91bf280800000000000000
+      internalID: -9008578410626126419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_23
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 98
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03587ab83b2028ec0800000000000000
+      internalID: -3566284984758598352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_24
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 37
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 795e9bf3401857ba0800000000000000
+      internalID: -6091821065699727977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_25
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 37
+        width: 40
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69f86cdb698529d60800000000000000
+      internalID: 7895470501186146198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_26
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 38
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a978bc5f17f3037e0800000000000000
+      internalID: -1787859293378476134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_27
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 38
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4cda3517f1ab3ec0800000000000000
+      internalID: -3586094595685295029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_28
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 38
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2d3ef7833ba00ba0800000000000000
+      internalID: -6124707255410606805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_29
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 38
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdc50ee4b9870a2a0800000000000000
+      internalID: -6728245234852930337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_30
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 38
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d6f31a4edc75f2b0800000000000000
+      internalID: -5551393671496861997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_31
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 38
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01735a47012f74240800000000000000
+      internalID: 4776052082340083472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_32
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 38
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39c88c768e8442aa0800000000000000
+      internalID: -6186739825089409901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_33
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 38
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d9131fcc425aac70800000000000000
+      internalID: 8983082896589003221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_34
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 38
+        width: 40
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5831736fb0c62fc00800000000000000
+      internalID: 932926871450358661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SPLASHCREEN_35
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 38
+        width: 17
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c154e02ab9be43930800000000000000
+      internalID: 4122178612622148892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SPLASHCREEN_0: -7899629060587941838
+      SPLASHCREEN_1: -7562722861861327269
+      SPLASHCREEN_10: -11908750179059716
+      SPLASHCREEN_11: -8880325006796718038
+      SPLASHCREEN_12: -7088782911402806730
+      SPLASHCREEN_13: 8794179537623993348
+      SPLASHCREEN_14: -2286975112851065583
+      SPLASHCREEN_15: -4471299257641523390
+      SPLASHCREEN_16: 4055614510376867006
+      SPLASHCREEN_17: -5640175988744679328
+      SPLASHCREEN_18: 1962515284240743766
+      SPLASHCREEN_19: -7845879746229276559
+      SPLASHCREEN_2: 522784299666751816
+      SPLASHCREEN_20: 2950200892113121272
+      SPLASHCREEN_21: 2385794081351323143
+      SPLASHCREEN_22: -9008578410626126419
+      SPLASHCREEN_23: -3566284984758598352
+      SPLASHCREEN_24: -6091821065699727977
+      SPLASHCREEN_25: 7895470501186146198
+      SPLASHCREEN_26: -1787859293378476134
+      SPLASHCREEN_27: -3586094595685295029
+      SPLASHCREEN_28: -6124707255410606805
+      SPLASHCREEN_29: -6728245234852930337
+      SPLASHCREEN_3: 5763221316190229492
+      SPLASHCREEN_30: -5551393671496861997
+      SPLASHCREEN_31: 4776052082340083472
+      SPLASHCREEN_32: -6186739825089409901
+      SPLASHCREEN_33: 8983082896589003221
+      SPLASHCREEN_34: 932926871450358661
+      SPLASHCREEN_35: 4122178612622148892
+      SPLASHCREEN_4: 1537244932684738036
+      SPLASHCREEN_5: 5884645601513728251
+      SPLASHCREEN_6: 2671114392447965714
+      SPLASHCREEN_7: -4695404593140956529
+      SPLASHCREEN_8: -7421606185912344808
+      SPLASHCREEN_9: -7396421620446095626
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

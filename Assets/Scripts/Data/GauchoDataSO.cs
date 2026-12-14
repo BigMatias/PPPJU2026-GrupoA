@@ -1,12 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "GauchoData", menuName = "Gauchos/GauchoData")]
-
-/* ----- FACU -----
- * La info de cada gaucho
- */
-
 public class GauchoDataSO : ScriptableObject
 {
     public GameObject prefab;

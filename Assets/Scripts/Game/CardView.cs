@@ -1,20 +1,26 @@
-using UnityEngine;
 using DG.Tweening;
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
-public class CardView : MonoBehaviour
+public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
+    public event Action<CardView> OnCardClicked;
+
     [SerializeField] private Sprite flippedCardImage;
     [SerializeField] private float _maxIncreaseInSize = 1.3f;
     [SerializeField] private float _time = 0.5f;
     [SerializeField] private Vector3 _tableSize = new(1f, 1f, 1f);
     [SerializeField] private ParticleSystem _particles;
+    [SerializeField] private Color _outlineColor = Color.yellow;
+    [SerializeField] private float _outlineScale = 1.04f;
 
-    public Card card;
+    public Card _card;
     private SpriteRenderer _renderer;
-    private SpriteRenderer outlineSR;
-    private bool isFlipped = false;
+    private SpriteRenderer _outlineSR;
+    private Material _cardMaterial;
 
-    private Color yellowColor = Color.yellow;
+    private int _baseSortingOrder;
 
     private Vector3 _initPos;
     private Vector3 _initSize;
@@ -22,15 +28,18 @@ public class CardView : MonoBehaviour
 
     private bool _canBeSelected = false;
 
+    private static readonly int HoloIntensityID = Shader.PropertyToID("_HoloIntensity");
+
     private void Awake()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        _cardMaterial = _renderer.material;
+        _baseSortingOrder = _renderer.sortingOrder;
         CreateOutline();
     }
 
     private void Start()
     {
-        DOTween.Init();
         _initPos = transform.localPosition;
         _initSize = transform.localScale;
         _maxSize = transform.localScale * _maxIncreaseInSize;
@@ -38,77 +47,86 @@ public class CardView : MonoBehaviour
 
     private void OnDestroy()
     {
-        DOTween.Kill(this);
+        transform.DOKill();
     }
 
-    // Children game object with SpriteRenderer for outline effect
     private void CreateOutline()
     {
-        GameObject outlineGO = new GameObject("Outline");
+        GameObject outlineGO = new("Outline");
         outlineGO.transform.SetParent(transform);
         outlineGO.transform.localPosition = Vector3.zero;
-        outlineGO.transform.localScale = Vector3.one * 1.04f;
+        outlineGO.transform.localScale = Vector3.one * _outlineScale;
 
-        outlineSR = outlineGO.AddComponent<SpriteRenderer>();
-        outlineSR.color = yellowColor;
-        outlineSR.sortingLayerName = _renderer.sortingLayerName;
-        outlineSR.sortingOrder = _renderer.sortingOrder - 1; // Behind card
+        _outlineSR = outlineGO.AddComponent<SpriteRenderer>();
+        _outlineSR.color = _outlineColor;
+        _outlineSR.sortingLayerName = _renderer.sortingLayerName;
+        _outlineSR.sortingOrder = _renderer.sortingOrder - 1;
 
         outlineGO.SetActive(false);
     }
 
     public void Setup(Card card)
     {
-        this.card = card;
-        _renderer.sprite = card.cardDataSO.artwork;
-        outlineSR.sprite = card.cardDataSO.artwork; // Same sprite, yellow tint
+        _card = card;
+        _renderer.sortingOrder = _baseSortingOrder;
+        _outlineSR.sortingOrder = _baseSortingOrder - 1;
+        ShowFront();
     }
 
-    public void Flip(Card card)
+    public void ShowFront()
     {
-        this.card = card;
-        if (!isFlipped)
-        {
-            _renderer.sprite = flippedCardImage;
-            outlineSR.sprite = flippedCardImage;
-            isFlipped = true;
-        }
-        else
-        {
-            _renderer.sprite = card.cardDataSO.artwork;
-            outlineSR.sprite = card.cardDataSO.artwork;
-            isFlipped = false;
-        }
+        if (_card == null || _card.cardDataSO == null) return;
+        _renderer.sprite = _card.cardDataSO.artwork;
+        _outlineSR.sprite = _card.cardDataSO.artwork;
+
+        if (_card.cardDataSO.wasBought)
+            _cardMaterial.SetFloat(HoloIntensityID, 0.7f);
+    }
+
+    public void ShowBack()
+    {
+        _renderer.sprite = flippedCardImage;
+        _outlineSR.sprite = flippedCardImage;
+        
+        if (_card.cardDataSO.wasBought)
+            _cardMaterial.SetFloat(HoloIntensityID, 0f);
     }
 
     public void SetSelected()
     {
         _canBeSelected = false;
         transform.DOKill();
-        transform.DOScale(_tableSize, 0.15f);
+        transform.DOScale(_tableSize, 0.15f).SetLink(gameObject);
         SetOutline(false);
-        SetOffParticles();
+        _particles.Play();
     }
 
-    private void OnMouseEnter()
+    public void OnPointerEnter(PointerEventData eventData)
     {
-        // If the card is not the player's, do not show hover
         if (gameObject.layer != (int)Layers.Player) return;
 
         SetOutline(true);
         OnCardPointed_ChangeSize(true);
     }
 
-    private void OnMouseExit()
+    public void OnPointerExit(PointerEventData eventData)
     {
         SetOutline(false);
         OnCardPointed_ChangeSize(false);
     }
 
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (gameObject.layer != (int)Layers.Player) return;
+
+        OnCardClicked?.Invoke(this);
+    }
+
     private void SetOutline(bool visible)
     {
-        if (outlineSR != null)
-            outlineSR.gameObject.SetActive(visible);
+        if (_outlineSR != null)
+            _outlineSR.gameObject.SetActive(visible);
     }
 
     private void OnCardPointed_ChangeSize(bool isPointerEnter)
@@ -116,34 +134,26 @@ public class CardView : MonoBehaviour
         if (!_canBeSelected) return;
         transform.DOKill();
         Vector3 goal = isPointerEnter ? _maxSize : _initSize;
-        transform.DOScale(goal, _time);
+        transform.DOScale(goal, _time).SetLink(gameObject);
     }
 
     public void SetForPlayer() => _canBeSelected = true;
-
-    private void SetOffParticles() => _particles.Play();
 
     public void SetCardToWinner()
     {
         transform.DOKill();
         transform.localScale = _tableSize;
-        transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f);
+        _renderer.sortingOrder = _baseSortingOrder + 1;
+        _outlineSR.sortingOrder = _baseSortingOrder;
+        transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f).SetLink(gameObject);
     }
 
-    public void CardDenided()
+    public void CardDenied()
     {
         transform.DOKill();
         transform.localPosition = _initPos;
 
-        float duration = 0.25f;
-
-        float rand = Random.value;
-        Vector3 moveHor;
-        if (rand < 0.5f)
-            moveHor = new(0.2f, 0f, 0f);
-        else
-            moveHor = new(-0.2f, 0f, 0f);
-
-        transform.DOPunchPosition(moveHor, duration);
+        Vector3 moveHor = UnityEngine.Random.value < 0.5f ? new(0.2f, 0f, 0f) : new(-0.2f, 0f, 0f);
+        transform.DOPunchPosition(moveHor, 0.25f).SetLink(gameObject);
     }
 }

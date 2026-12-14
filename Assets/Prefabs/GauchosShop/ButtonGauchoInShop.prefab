@@ -286,7 +286,6 @@ GameObject:
   - component: {fileID: 2688525493016869194}
   - component: {fileID: 6953644825923701729}
   - component: {fileID: 2763813957361910176}
-  - component: {fileID: 5389315877014841244}
   - component: {fileID: 8348918779590359527}
   m_Layer: 0
   m_Name: ButtonGauchoInShop
@@ -398,18 +397,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &5389315877014841244
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6261329697118764690}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94c5de09b8933894a8b3f6ab758e31ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShopItem
 --- !u!114 &8348918779590359527
 MonoBehaviour:
   m_ObjectHideFlags: 0

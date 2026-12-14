@@ -1,27 +1,23 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "MultForLowestCard", menuName = "Gauchos/Effects/MultForLowestCard")]
-public class EffectMultForLowestCard : GauchoEffectSO // 7
+public class EffectMultForLowestCard : GauchoEffectSO
 {
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
-        if (context.playedCard == null) return; 
-        int lowestCard = 999999999;
+        if (context.playedCard == null || context.hand == null)
+            return false;
 
-        if (context.hand != null)                                       
-            foreach (Card card in context.hand)                         
-                if (card != null && card.cardDataSO != null             
-                                 && card.cardDataSO.value < lowestCard) 
-                    lowestCard = card.cardDataSO.value;
+        int lowestValue = int.MaxValue;
+        foreach (Card card in context.hand)
+            lowestValue = Mathf.Min(lowestValue, card.cardDataSO.value);
 
-        if (context.playedCard.cardDataSO.value == lowestCard)
-        {
-            context.mult *= _bonus;
-            Debug.Log("Mult for lowest card effect was successful");
-        }
-        else
-            Debug.Log("Card wasn't the lowest");
+        if (context.playedCard.cardDataSO.value != lowestValue)
+            return false;
+
+        context.scoreMng.MultiplyMult(_bonus);
+        return true;
     }
 }

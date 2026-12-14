@@ -1,40 +1,54 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
+
 public class UIShop : MonoBehaviour
 {
     [Header("Refs")]
     [SerializeField] private GameObject _shopPanel;
     [SerializeField] private TMP_Text _moneyText;
     [SerializeField] private Button _continueButton;
+    [SerializeField] private ShopManager _shopManager;
 
     private Action _onContinue;
 
-    private void Start()
+    private void Awake()
     {
         _continueButton.onClick.AddListener(OnContinueClicked);
         _shopPanel.SetActive(false);
     }
+
+    private void OnEnable()
+    {
+        GameplayEvents.OnMoneyChanged += UpdateMoney;
+    }
+
+    private void OnDisable()
+    {
+        GameplayEvents.OnMoneyChanged -= UpdateMoney;
+    }
+
     private void OnDestroy()
     {
-        _continueButton.onClick.RemoveAllListeners();
+        _continueButton.onClick.RemoveListener(OnContinueClicked);
     }
+
     public void Open(Action onContinue)
     {
         _onContinue = onContinue;
-        RefreshMoney();
         _shopPanel.SetActive(true);
     }
+
     private void OnContinueClicked()
     {
-        RunManager.Instance.ShopManager.CloseShop(); 
+        _shopManager.CloseShop();
         _shopPanel.SetActive(false);
-        _onContinue?.Invoke(); 
+
+        Action onContinue = _onContinue;
         _onContinue = null;
+        onContinue?.Invoke();
     }
-    public void RefreshMoney()
-    {
-        _moneyText.text = "$" + RunManager.Instance.MoneySystem.CurrentMoney;
-    }
+
+    private void UpdateMoney(int money) => _moneyText.text = "$" + money;
 }

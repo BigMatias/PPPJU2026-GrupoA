@@ -9,6 +9,8 @@ public class UIConsole : MonoBehaviour
 
     private Queue<string> _lines = new Queue<string>();
 
+    public void Write(string message, CallOwner owner) => Write(message, owner == CallOwner.Player ? ConsoleOwner.Player : ConsoleOwner.Enemy);
+
     public void Write(string message, ConsoleOwner owner)
     {
         string color = owner switch

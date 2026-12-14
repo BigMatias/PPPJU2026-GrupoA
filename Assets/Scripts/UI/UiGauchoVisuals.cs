@@ -1,7 +1,7 @@
-using UnityEngine;
-using UnityEngine.EventSystems;
 using DG.Tweening;
 using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
@@ -16,12 +16,10 @@ public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private Vector3 _initSizes;
     private Vector3 _maxSize;
-
     private bool _isActive = false;
 
-    private void Start()
+    private void Awake()
     {
-        DOTween.Init();
         _initSizes = transform.localScale;
         _maxSize = _initSizes * _selectedSize;
         _descriptionPanel.SetActive(false);
@@ -29,7 +27,7 @@ public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private void OnDestroy()
     {
-        DOTween.Clear();
+        transform.DOKill();
     }
 
     public void Activate() => _isActive = true;
@@ -46,7 +44,8 @@ public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExit
     {
         if (!_isActive)
             return;
-        transform.DOScale(_maxSize, _time);
+        transform.DOKill();
+        transform.DOScale(_maxSize, _time).SetUpdate(true);
         _descriptionPanel.SetActive(true);
     }
 
@@ -54,7 +53,8 @@ public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExit
     {
         if (!_isActive)
             return;
-        transform.DOScale(_initSizes, _time);
+        transform.DOKill();
+        transform.DOScale(_initSizes, _time).SetUpdate(true);
         _descriptionPanel.SetActive(false);
     }
 }

@@ -7,4 +7,5 @@ public class CardDataSO : ScriptableObject
     public int strength;
     public Suit suit;
     public Sprite artwork;
+    public bool wasBought = false;
 }

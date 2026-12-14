@@ -1,21 +1,19 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "MultEveryNumRounds", menuName = "Gauchos/Effects/MultEveryNumRounds")]
-public class EffectMultEveryNumRounds : GauchoEffectSO // 4
+public class EffectMultEveryNumRounds : GauchoEffectSO
 {
     [SerializeField] private int _roundsToAffect;
     [SerializeField] private int _bonus;
 
-    public override void Execute(GauchoContext context, GauchoInstance owner)
+    public override bool Execute(GauchoContext context, GauchoInstance owner)
     {
         owner.stack++;
-        if (owner.stack == _roundsToAffect)
-        {
-            context.mult *= _bonus;
-            owner.stack = 0;
-            Debug.Log("Rounds mult effect was successfull");
-        }
-        else
-            Debug.Log("Wait " + (_roundsToAffect - owner.stack) + " rounds for the effect...");
+        if (owner.stack < _roundsToAffect)
+            return false;
+
+        context.scoreMng.MultiplyMult(_bonus);
+        owner.stack = 0;
+        return true;
     }
 }

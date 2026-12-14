@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class UiPause : MonoBehaviour
 {
     [Header("References")]
+    [SerializeField] private PauseManager _pauseManager;
     [SerializeField] private Button _btnPause;
     [SerializeField] private GameObject _panelPause;
     [SerializeField] private GameObject _panelSettings;
@@ -13,11 +14,13 @@ public class UiPause : MonoBehaviour
     [SerializeField] private Button _btnSettingsBack;
     [SerializeField] private Button _btnMainMenu;
     [SerializeField] private Button _btnExit;
+    [SerializeField] private string _mainMenuScene = "MainMenu";
 
     [Header("Sounds")]
     [SerializeField] private AudioClip _pauseOnSound;
     [SerializeField] private AudioClip _pauseOffSound;
-    private void Start()
+
+    private void Awake()
     {
         _panelPause.SetActive(false);
 
@@ -31,38 +34,49 @@ public class UiPause : MonoBehaviour
 
     private void OnDestroy()
     {
-        _btnPause.onClick.RemoveAllListeners();
-        _btnContinue.onClick.RemoveAllListeners();
-        _btnSettings.onClick.RemoveAllListeners();
-        _btnSettingsBack.onClick.RemoveAllListeners();
-        _btnMainMenu.onClick.RemoveAllListeners();
-        _btnExit.onClick.RemoveAllListeners();
+        _btnPause.onClick.RemoveListener(PausePressed);
+        _btnContinue.onClick.RemoveListener(ContinuePressed);
+        _btnSettings.onClick.RemoveListener(SettingsPressed);
+        _btnSettingsBack.onClick.RemoveListener(SettingsBackPressed);
+        _btnMainMenu.onClick.RemoveListener(MainMenuPressed);
+        _btnExit.onClick.RemoveListener(ExitPressed);
     }
 
     private void PausePressed()
     {
+        if (_pauseManager.IsPaused)
+            return;
+
+        _pauseManager.SetPaused(true);
         _panelPause.SetActive(true);
-        RunManager.Instance.PauseManager.ChangePause();
         AudioEvents.RaisePlaySFX(_pauseOnSound);
     }
 
     private void ContinuePressed()
     {
         _panelPause.SetActive(false);
-        RunManager.Instance.PauseManager.ChangePause();
+        _panelSettings.SetActive(false);
+        _pauseManager.SetPaused(false);
         AudioEvents.RaisePlaySFX(_pauseOffSound);
     }
+
     private void SettingsPressed()
     {
         _panelSettings.SetActive(true);
         _panelPause.SetActive(false);
     }
+
     private void SettingsBackPressed()
     {
         _panelSettings.SetActive(false);
         _panelPause.SetActive(true);
     }
-    private void MainMenuPressed() => SceneManager.LoadScene("MainMenu");
+
+    private void MainMenuPressed()
+    {
+        _pauseManager.SetPaused(false);
+        SceneManager.LoadScene(_mainMenuScene);
+    }
 
     private void ExitPressed() => Application.Quit();
 }

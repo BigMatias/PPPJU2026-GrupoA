@@ -1,18 +1,16 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class EnvidoManager : MonoBehaviour
 {
-    public event Action OnEnemySingEnvido;
-
     [SerializeField] private GameManager _gm;
-    [SerializeField] private RunDataSO _runData;
+    [SerializeField] private TrucoManager _trucoManager;
+    [SerializeField] private CardManager _cardManager;
     [SerializeField] private UIConsole _uiConsole;
     [SerializeField] private ScoreManager _scoreManager;
-    [SerializeField] private PlayerActions _playerActions;
-    [SerializeField] private EnemyAI _enemyAI;
-    
+    [SerializeField] private GauchosManager _gauchosManager;
+    [SerializeField] private Hand _hand;
+
     [Header("Envido Sounds")]
     [SerializeField] private AudioClip _envidoSound;
     [SerializeField] private AudioClip _realEnvidoSound;
@@ -21,7 +19,7 @@ public class EnvidoManager : MonoBehaviour
     [SerializeField] private AudioClip _denySound;
     [SerializeField] private AudioClip _envidoWinSound;
     [SerializeField] private AudioClip _envidoLoseSound;
-    public event Action OnEnvidoResolved;    
+
     public EnvidoState EnvidoState { get; private set; } = EnvidoState.None;
     public bool EnvidoResolved { get; private set; } = false;
 
@@ -31,107 +29,39 @@ public class EnvidoManager : MonoBehaviour
         EnvidoResolved = false;
     }
 
-    // ── Validation ─────────────────────────────────────────────────
-
-    private bool IsValidRaise(EnvidoState current, EnvidoState next)
+    public bool CanSing(CallOwner owner, EnvidoState type)
     {
-        return (current, next) switch
-        {
-            (EnvidoState.None, _) => true,
-            (EnvidoState.Envido, EnvidoState.Envido) => true,
-            (EnvidoState.Envido, EnvidoState.RealEnvido) => true,
-            (EnvidoState.Envido, EnvidoState.FaltaEnvido) => true,
-            (EnvidoState.EnvidoEnvido, EnvidoState.RealEnvido) => true,
-            (EnvidoState.EnvidoEnvido, EnvidoState.FaltaEnvido) => true,
-            (EnvidoState.RealEnvido, EnvidoState.FaltaEnvido) => true,
-            _ => false
-        };
+        if (!_gm.CanAct(owner) || EnvidoResolved || !_cardManager.IsFirstRound())
+            return false;
+
+        bool freeToSing = _gm.CurrentCall == CallType.None && _trucoManager.TrucoState == TrucoState.None;
+        bool raisingRival = _gm.CurrentCall == CallType.Envido && _gm.CallOwner != owner;
+        return (freeToSing || raisingRival || IsEnvidoFirst(owner)) && IsValidRaise(EnvidoState, type);
     }
 
-    private string GetMessage(EnvidoState current, EnvidoState type)
+    public void Sing(CallOwner owner, EnvidoState type)
     {
-        return type switch
-        {
-            EnvidoState.Envido => current == EnvidoState.Envido ? "¡Envido Envido!" : "¡Envido!",
-            EnvidoState.EnvidoEnvido => "¡Envido Envido!",
-            EnvidoState.RealEnvido => "¡Real Envido!",
-            EnvidoState.FaltaEnvido => "¡Falta Envido!",
-            _ => ""
-        };
-    }
-
-    // ── Player ─────────────────────────────────────────────────────
-
-    public void PlayerSingsEnvido(EnvidoState type)
-    {
-        if (_gm.CurrentState != GameState.PlayerTurn || EnvidoResolved || !_gm.IsFirstRound()) 
-            return;
-        if (_gm.TrucoPlayedThisRound) 
-            return;
-        if (!IsValidRaise(EnvidoState, type)) 
+        if (!CanSing(owner, type))
             return;
 
-        _uiConsole.Write(GetMessage(EnvidoState, type), ConsoleOwner.Player);
-        AudioEvents.RaisePlaySFX(_envidoSound);
+        if (IsEnvidoFirst(owner))
+            _uiConsole.Write("¡El envido va primero!", owner);
+
+        _uiConsole.Write(GetMessage(type), owner);
+        AudioEvents.RaisePlaySFX(GetSound(type));
         EnvidoState = type;
-        _gm.SetCurrentCall(CallType.Envido, CallOwner.Player);
-        _gm.WaitEnemyResponse();
+        _gm.StartCall(CallType.Envido, owner);
     }
 
-    public void PlayerAcceptsEnvido()
+    public void Accept(CallOwner owner)
     {
-        _uiConsole.Write("Quiero", ConsoleOwner.Player);
-        AcceptEnvido();
-        AudioEvents.RaisePlaySFX(_acceptSound);
-        _gm.ResolveCallEnd();
-    }
+        if (!_gm.CanRespondToCall(owner) || _gm.CurrentCall != CallType.Envido)
+            return;
 
-    public void PlayerDeniesEnvido()
-    {
-        _uiConsole.Write("No quiero", ConsoleOwner.Player);
-        DenyEnvido();
-        AudioEvents.RaisePlaySFX(_denySound);
-        _gm.ResolveCallEnd();
-    }
+        _uiConsole.Write("Quiero", owner);
 
-    // ── Enemy ──────────────────────────────────────────────────────
-
-    public void EnemySingsEnvido(EnvidoState type)
-    {
-        if (!IsValidRaise(EnvidoState, type)) return;
-
-        _gm.SetStateBeforeCall(GameState.EnemyTurn);
-        _uiConsole.Write(GetMessage(EnvidoState, type), ConsoleOwner.Enemy);
-        AudioEvents.RaisePlaySFX(_envidoSound);
-        EnvidoState = type;
-        _gm.SetCurrentCall(CallType.Envido, CallOwner.Enemy);
-        _gm.CancelEnemyTurn();
-        _gm.SetState(GameState.PlayerTurn);
-        OnEnemySingEnvido?.Invoke();
-    }
-
-    public void EnemyAcceptsEnvido()
-    {
-        _uiConsole.Write("Quiero", ConsoleOwner.Enemy);
-        AcceptEnvido();
-        AudioEvents.RaisePlaySFX(_acceptSound);
-        _gm.ResolveCallEnd();
-    }
-
-    public void EnemyDeniesEnvido()
-    {
-        _uiConsole.Write("No quiero", ConsoleOwner.Enemy);
-        DenyEnvido();
-        AudioEvents.RaisePlaySFX(_denySound);
-        _gm.ResolveCallEnd();
-    }
-
-    // ── Internal ───────────────────────────────────────────────────
-
-    private void AcceptEnvido()
-    {
-        int playerPoints = CalculateEnvido(_playerActions.playerHand);
-        int enemyPoints = CalculateEnvido(_enemyAI.enemyHand);
+        int playerPoints = CalculateEnvido(_hand.InitialPlayerHand);
+        int enemyPoints = CalculateEnvido(_hand.InitialEnemyHand);
 
         _uiConsole.Write($"Your points: {playerPoints}", ConsoleOwner.Player);
         _uiConsole.Write($"Enemy points: {enemyPoints}", ConsoleOwner.Enemy);
@@ -139,53 +69,81 @@ public class EnvidoManager : MonoBehaviour
         if (playerPoints >= enemyPoints)
         {
             _uiConsole.Write("You win!", ConsoleOwner.Player);
-            _scoreManager.AddPoints(GetEnvidoPoints());
+            _scoreManager.AddEnvidoPoints(EnvidoState);
             AudioEvents.RaisePlaySFX(_envidoWinSound);
+            _gauchosManager.Trigger(GauchoTrigger.WinEnvido);
         }
         else
         {
             _uiConsole.Write("Enemy wins!", ConsoleOwner.Enemy);
             AudioEvents.RaisePlaySFX(_envidoLoseSound);
+            _gauchosManager.Trigger(GauchoTrigger.LoseEnvido);
         }
 
-        ResolveEnvido();
+        AudioEvents.RaisePlaySFX(_acceptSound);
+        Resolve();
     }
 
-    private void DenyEnvido()
+    public void Deny(CallOwner owner)
     {
+        if (!_gm.CanRespondToCall(owner) || _gm.CurrentCall != CallType.Envido)
+            return;
+
+        _uiConsole.Write("No quiero", owner);
+
         if (_gm.CallOwner == CallOwner.Player)
-            _scoreManager.AddPoints(GetEnvidoDeniedPoints());
-        ResolveEnvido();
+        {
+            _scoreManager.AddEnvidoDeniedPoints(EnvidoState);
+            _gauchosManager.Trigger(GauchoTrigger.WinEnvido);
+        }
+        else
+        {
+            _gauchosManager.Trigger(GauchoTrigger.LoseEnvido);
+        }
+
+        AudioEvents.RaisePlaySFX(_denySound);
+        Resolve();
     }
 
-    private void ResolveEnvido()
+    private void Resolve()
     {
         EnvidoState = EnvidoState.None;
         EnvidoResolved = true;
-        _gm.SetCurrentCall(CallType.None, CallOwner.None);
-        OnEnvidoResolved?.Invoke();
+        _gm.ResolveCall();
     }
 
-    // ── Score helpers ──────────────────────────────────────────────
+    private bool IsEnvidoFirst(CallOwner owner) =>
+        _gm.CurrentCall == CallType.Truco && _gm.CallOwner != owner && _trucoManager.TrucoState == TrucoState.Truco;
 
-    private float GetEnvidoPoints() => EnvidoState switch
+    private bool IsValidRaise(EnvidoState current, EnvidoState next)
     {
-        EnvidoState.Envido => _runData.envidoPoints,
-        EnvidoState.EnvidoEnvido => _runData.envidoEnvidoPoints,
-        EnvidoState.RealEnvido => _runData.realEnvidoPoints,
-        EnvidoState.FaltaEnvido => _runData.faltaEnvidoPoints,
-        _ => 0f
+        return next switch
+        {
+            EnvidoState.Envido => current == EnvidoState.None,
+            EnvidoState.EnvidoEnvido => current == EnvidoState.Envido,
+            EnvidoState.RealEnvido => current == EnvidoState.None || current == EnvidoState.Envido || current == EnvidoState.EnvidoEnvido,
+            EnvidoState.FaltaEnvido => current != EnvidoState.FaltaEnvido,
+            _ => false
+        };
+    }
+
+    private string GetMessage(EnvidoState type) => type switch
+    {
+        EnvidoState.Envido => "¡Envido!",
+        EnvidoState.EnvidoEnvido => "¡Envido Envido!",
+        EnvidoState.RealEnvido => "¡Real Envido!",
+        EnvidoState.FaltaEnvido => "¡Falta Envido!",
+        _ => ""
     };
 
-    private float GetEnvidoDeniedPoints() => EnvidoState switch
+    private AudioClip GetSound(EnvidoState type) => type switch
     {
-        EnvidoState.Envido => 1f,
-        EnvidoState.EnvidoEnvido => 2f,
-        EnvidoState.RealEnvido => 4f,
-        _ => 0f
+        EnvidoState.RealEnvido => _realEnvidoSound,
+        EnvidoState.FaltaEnvido => _faltaEnvidoSound,
+        _ => _envidoSound
     };
 
-    private int CalculateEnvido(List<Card> hand)
+    private int CalculateEnvido(IReadOnlyList<Card> hand)
     {
         int maxEnvido = 0;
 
@@ -193,17 +151,13 @@ public class EnvidoManager : MonoBehaviour
             for (int j = i + 1; j < hand.Count; j++)
                 if (hand[i].cardDataSO.suit == hand[j].cardDataSO.suit)
                 {
-                    int total = GetEnvidoValue(hand[i].cardDataSO.value) +
-                                GetEnvidoValue(hand[j].cardDataSO.value) + 20;
-                    if (total > maxEnvido) maxEnvido = total;
+                    int total = GetEnvidoValue(hand[i].cardDataSO.value) + GetEnvidoValue(hand[j].cardDataSO.value) + 20;
+                    maxEnvido = Mathf.Max(maxEnvido, total);
                 }
 
         if (maxEnvido == 0)
-            foreach (var card in hand)
-            {
-                int v = GetEnvidoValue(card.cardDataSO.value);
-                if (v > maxEnvido) maxEnvido = v;
-            }
+            foreach (Card card in hand)
+                maxEnvido = Mathf.Max(maxEnvido, GetEnvidoValue(card.cardDataSO.value));
 
         return maxEnvido;
     }

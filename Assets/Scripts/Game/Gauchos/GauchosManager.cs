@@ -1,86 +1,65 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/* ----- FACU -----
- * Este script es el que se encarga de callear a los gauchos activos, que estar�an en la lista _activeGauchos}
- * Se usan 2 foreach, el primero recorre la lista
- * El 2do recorre la lista de efectos del propio gaucho
- * Le agregu� unos m�todos de get por si necesitamos usarlos
- * Adem�s, le puse el SetNewGaucho para poder agregar los que se compren a la lista, sino ninguno andar�a jeje
- */
-
 public class GauchosManager : MonoBehaviour
 {
-    public event Action<GauchoDataSO> OnAddGaucho;
+    [SerializeField] private ScoreManager _scoreManager;
+    [SerializeField] private int _maxGauchos = 4;
 
-    private List<GauchoInstance> _activeGauchosList = new();
-    public GauchoContext Context { get; private set; }
+    private readonly List<GauchoInstance> _gauchos = new();
+    private readonly GauchoContext _context = new();
+
+    public IReadOnlyList<GauchoInstance> Gauchos => _gauchos;
+    public bool CanAddGaucho => _gauchos.Count < _maxGauchos;
 
     private void Awake()
     {
-        Context = new GauchoContext();
+        _context.scoreMng = _scoreManager;
     }
 
-    public void AddGauchoToRun(GauchoDataSO gauchoSO)
+    public void AddGaucho(GauchoDataSO data, int stack = 0)
     {
-        GauchoInstance newGaucho = new(gauchoSO);
-        _activeGauchosList.Add(newGaucho);
-        OnAddGaucho?.Invoke(newGaucho.data);
-        Debug.Log("Se agreg� " + newGaucho.data.name + " a los gauchos activos");
+        if (!CanAddGaucho)
+            return;
+
+        _gauchos.Add(new GauchoInstance(data) { stack = stack });
+        GameplayEvents.RaiseGauchoAdded(data);
     }
 
-    public GauchoInstance GetActiveGaucho(GauchoInstance instance)
+    public void SetContext(Card playedCard = null, IReadOnlyList<Card> hand = null, bool? wonLastRound = null)
     {
-        foreach (GauchoInstance item in _activeGauchosList)
-            if (instance == item)
-                return item;
-
-        return null;
-    }
-
-    public List<GauchoInstance> GetActiveGauchosList() => _activeGauchosList;
-
-    public void SetContext(int? points = null, float? mult = null, Card playedCard = null, List<Card> hand = null, int? trucosWon = null, bool? wonLastRound = null)
-    {
-        if (points.HasValue)
-            Context.points = points.Value;
-
-        if (mult.HasValue)
-            Context.mult = mult.Value;
-
         if (playedCard != null)
-            Context.playedCard = playedCard;
+            _context.playedCard = playedCard;
 
         if (hand != null)
-            Context.hand = hand;
-
-        if (trucosWon.HasValue)
-            Context.trucosWon = trucosWon.Value;
+            _context.hand = hand;
 
         if (wonLastRound.HasValue)
-            Context.wonLastRound = wonLastRound.Value;
+            _context.wonLastRound = wonLastRound.Value;
     }
 
-    public GauchoContext GetContext() => Context;
-
-    public void Trigger(GameEvents gameEvents)
+    public void Trigger(GauchoTrigger trigger)
     {
-        if (gameEvents != GameEvents.CardPlayed)
-            Context.playedCard = null;
+        if (trigger != GauchoTrigger.CardPlayed)
+            _context.playedCard = null;
 
-        foreach (GauchoInstance gaucho in _activeGauchosList)
-            if (!gaucho.activatedThisTurn)
+        foreach (GauchoInstance gaucho in _gauchos)
+        {
+            foreach (GauchoEffectSO effect in gaucho.data.effects)
             {
-                foreach (GauchoEffectSO effect in gaucho.data.effects)
-                    effect.Execute(Context, gaucho);
-                gaucho.activatedThisTurn = true;
+                if (effect.triggerEvent != trigger) continue;
+                if (effect.oncePerHand && gaucho.activatedThisTurn) continue;
+
+                bool triggered = effect.Execute(_context, gaucho);
+                if (triggered && effect.oncePerHand)
+                    gaucho.activatedThisTurn = true;
             }
+        }
     }
 
-    public void OnRoundEnd_ResetGauchos()
+    public void ResetHandActivations()
     {
-        foreach (GauchoInstance gaucho in _activeGauchosList)
+        foreach (GauchoInstance gaucho in _gauchos)
             gaucho.activatedThisTurn = false;
     }
 }
