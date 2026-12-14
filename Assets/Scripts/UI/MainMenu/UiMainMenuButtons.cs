@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -12,6 +13,8 @@ public class UiMainMenuButtons : MonoBehaviour
     [Header("Buttons reference")]
     [SerializeField] private Button playBtn;
     [SerializeField] private Button continueBtn;
+    [SerializeField] private TMP_Text continueText;
+    [SerializeField] private float disabledTextAlpha = 0.35f;
     [SerializeField] private Button settingsBtn;
     [SerializeField] private Button tutorialBtn;
     [SerializeField] private Button creditsBtn;
@@ -37,7 +40,9 @@ public class UiMainMenuButtons : MonoBehaviour
 
     private void Start()
     {
-        continueBtn.interactable = SaveManager.HasValidSave();
+        bool hasSave = SaveManager.HasValidSave();
+        continueBtn.interactable = hasSave;
+        continueText.alpha = hasSave ? 1f : disabledTextAlpha;
     }
 
     private void OnDestroy()

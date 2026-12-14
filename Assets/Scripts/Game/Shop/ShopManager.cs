@@ -9,6 +9,7 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private MoneySystem _moneySystem;
     [SerializeField] private GauchosManager _gauchosManager;
     [SerializeField] private Deck _deck;
+    [SerializeField] private UiGauchoTooltip _tooltip;
 
     [Header("Gaucho Settings")]
     [SerializeField] private Transform _gauchosSectionParent;
@@ -28,6 +29,9 @@ public class ShopManager : MonoBehaviour
 
     public CardDataSO FindCard(string id) => _cardsPool.Find(card => card.name == id);
     public GauchoDataSO FindGaucho(string id) => _gauchosPool.Find(gaucho => gaucho.name == id);
+
+    public bool CanAfford(int cost) => _moneySystem.CurrentMoney >= cost;
+    public bool CanBuyGaucho(GauchoDataSO data) => CanAfford(data.cost) && _gauchosManager.CanAddGaucho;
 
     public void OpenShop(Action onContinue)
     {
@@ -83,7 +87,7 @@ public class ShopManager : MonoBehaviour
         foreach (GauchoDataSO gaucho in PickRandom(_gauchosPool, _gauchoSlots))
         {
             UiShopItem item = Instantiate(gaucho.prefabShop, _gauchosSectionParent).GetComponent<UiShopItem>();
-            item.Setup(this, gaucho);
+            item.Setup(this, gaucho, _tooltip);
             _showingGauchos.Add(item);
         }
 

@@ -43,15 +43,19 @@ public class GauchosManager : MonoBehaviour
         if (trigger != GauchoTrigger.CardPlayed)
             _context.playedCard = null;
 
-        foreach (GauchoInstance gaucho in _gauchos)
+        for (int i = 0; i < _gauchos.Count; i++)
         {
+            GauchoInstance gaucho = _gauchos[i];
             foreach (GauchoEffectSO effect in gaucho.data.effects)
             {
                 if (effect.triggerEvent != trigger) continue;
                 if (effect.oncePerHand && gaucho.activatedThisTurn) continue;
 
-                bool triggered = effect.Execute(_context, gaucho);
-                if (triggered && effect.oncePerHand)
+                if (!effect.Execute(_context, gaucho))
+                    continue;
+
+                GameplayEvents.RaiseGauchoActivated(i);
+                if (effect.oncePerHand)
                     gaucho.activatedThisTurn = true;
             }
         }

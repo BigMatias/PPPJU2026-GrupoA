@@ -23,7 +23,7 @@ public class ScoreManager : MonoBehaviour
     {
         _currentPoints = _runData.basePoints;
         _currentMult = _runData.baseMult;
-        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult);
+        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult, "");
     }
 
     public void ResetTotalScore() => CurrentScore = 0;
@@ -33,21 +33,21 @@ public class ScoreManager : MonoBehaviour
     public void AddPoints(float points)
     {
         _currentPoints += points;
-        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult);
+        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult, "+" + points.ToString("0.##"));
         AudioEvents.RaisePlaySFX(_pointTickSound);
     }
 
     public void AddMult(float mult)
     {
         _currentMult += mult;
-        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult);
+        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult, "+" + mult.ToString("0.##") + " Mult");
         AudioEvents.RaisePlaySFX(_multBumpSound);
     }
 
     public void MultiplyMult(float mult)
     {
         _currentMult *= mult;
-        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult);
+        GameplayEvents.RaiseScoreChanged(_currentPoints, _currentMult, "x" + mult.ToString("0.##") + " Mult");
         AudioEvents.RaisePlaySFX(_multBumpSound);
     }
 

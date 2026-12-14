@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,6 +27,10 @@ public class UIHUD : MonoBehaviour
     [SerializeField] private GameObject _panelAcceptDeny;
     [SerializeField] private Button _acceptButton;
     [SerializeField] private Button _denyButton;
+    [SerializeField] private TextMeshProUGUI _callText;
+    [SerializeField] private TextMeshProUGUI _callHintText;
+    [SerializeField] private string _trucoDenyHint = "If you refuse, you lose the hand";
+    [SerializeField] private string _envidoDenyHint = "If you refuse, the rival scores the envido";
 
     private bool _envidoMenuOpen;
 
@@ -93,8 +98,33 @@ public class UIHUD : MonoBehaviour
         _backButton.gameObject.SetActive(_envidoMenuOpen);
 
         _mazoButton.gameObject.SetActive(_gm.CanAct(CallOwner.Player) && !_envidoMenuOpen && !enemyTrucoPending);
-        _panelAcceptDeny.SetActive(_gm.CanRespondToCall(CallOwner.Player));
+        bool mustRespond = _gm.CanRespondToCall(CallOwner.Player);
+        _panelAcceptDeny.SetActive(mustRespond);
+        if (mustRespond)
+            ShowCall();
     }
+
+    private void ShowCall()
+    {
+        bool isTruco = _gm.CurrentCall == CallType.Truco;
+        _callText.text = isTruco ? GetTrucoName(_trucoManager.TrucoState) : GetEnvidoName(_envidoManager.EnvidoState);
+        _callHintText.text = isTruco ? _trucoDenyHint : _envidoDenyHint;
+    }
+
+    private string GetTrucoName(TrucoState state) => state switch
+    {
+        TrucoState.Retruco => "¡QUIERO RETRUCO!",
+        TrucoState.ValeCuatro => "¡QUIERO VALE CUATRO!",
+        _ => "¡TRUCO!"
+    };
+
+    private string GetEnvidoName(EnvidoState state) => state switch
+    {
+        EnvidoState.EnvidoEnvido => "¡ENVIDO, ENVIDO!",
+        EnvidoState.RealEnvido => "¡REAL ENVIDO!",
+        EnvidoState.FaltaEnvido => "¡FALTA ENVIDO!",
+        _ => "¡ENVIDO!"
+    };
 
     private void OnPauseChanged(bool isPaused) => Refresh();
 
