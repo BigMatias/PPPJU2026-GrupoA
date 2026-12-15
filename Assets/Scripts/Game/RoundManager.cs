@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class RoundManager : MonoBehaviour
@@ -9,6 +10,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private MoneySystem _moneySystem;
     [SerializeField] private ShopManager _shopManager;
+    [SerializeField] private UiPoints _uiPoints;
     [SerializeField] private RunDataSO _runData;
 
     [Header("Timing")]
@@ -42,7 +44,7 @@ public class RoundManager : MonoBehaviour
         StartMesa();
     }
 
-    public void ContinueRun(SaveData data)
+    public void ContinueRun(SaveData data, List<GauchoDataSO> gauchoOffers, List<CardDataSO> cardOffers)
     {
         CurrentChico = data.chico;
         CurrentMesa = data.mesa;
@@ -50,7 +52,7 @@ public class RoundManager : MonoBehaviour
         if (data.inShop)
         {
             NotifyRunInfo();
-            OpenShop();
+            _shopManager.OpenSavedShop(StartMesa, gauchoOffers, cardOffers);
             return;
         }
 
@@ -90,17 +92,31 @@ public class RoundManager : MonoBehaviour
         if (_runOver)
             return;
 
-        _moneySystem.AddMoneyForWinningRound(HandsPerMesa - HandsPlayedThisMesa);
+        StartCoroutine(FinishHand());
+    }
+
+    private IEnumerator FinishHand()
+    {
+        while (_uiPoints.IsPlaying)
+            yield return null;
+
+        if (_runOver)
+            yield break;
+
         HandsPlayedThisMesa++;
         NotifyRunInfo();
 
         if (_scoreManager.CurrentScore >= GetPointsNeededForCurrentMesa())
         {
+            int handsLeft = HandsPerMesa - HandsPlayedThisMesa;
             CurrentMesa++;
-            if (CheckChicoWon())
-                EndChico();
+            bool chicoWon = CheckChicoWon();
+            string reward = _moneySystem.AddMesaReward(handsLeft, chicoWon);
+
+            if (chicoWon)
+                EndChico(reward);
             else
-                OpenShop();
+                OpenShop(reward);
         }
         else if (HandsPlayedThisMesa >= HandsPerMesa)
         {
@@ -109,11 +125,12 @@ public class RoundManager : MonoBehaviour
         else
         {
             _runManager.SaveRun(false);
-            StartCoroutine(StartNextHandDelayed());
+            yield return new WaitForSeconds(_nextHandDelay);
+            _gameManager.StartNewHand();
         }
     }
 
-    private void EndChico()
+    private void EndChico(string reward)
     {
         CurrentChico++;
         if (CurrentChico >= _runData.chicosNeededToWin)
@@ -123,13 +140,13 @@ public class RoundManager : MonoBehaviour
         }
 
         CurrentMesa = 0;
-        OpenShop();
+        OpenShop(reward);
     }
 
-    private void OpenShop()
+    private void OpenShop(string reward)
     {
+        _shopManager.OpenShop(StartMesa, reward);
         _runManager.SaveRun(true);
-        _shopManager.OpenShop(StartMesa);
     }
 
     private bool CheckChicoWon()
@@ -153,11 +170,5 @@ public class RoundManager : MonoBehaviour
     private void NotifyRunInfo()
     {
         GameplayEvents.RaiseRunInfoChanged(CurrentMesa + 1, CurrentChico + 1, HandsPerMesa - HandsPlayedThisMesa);
-    }
-
-    private IEnumerator StartNextHandDelayed()
-    {
-        yield return new WaitForSeconds(_nextHandDelay);
-        _gameManager.StartNewHand();
     }
 }

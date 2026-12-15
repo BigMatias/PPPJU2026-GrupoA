@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Mafalda
   effectDescription: +4 de mult por cada ESPADA jugada
   funDescription: Otra vez sopa...
-  cost: 3
-  rarity: 0
+  cost: 7
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: 6f3c0cb1826543b488b489a45ada21fe, type: 2}

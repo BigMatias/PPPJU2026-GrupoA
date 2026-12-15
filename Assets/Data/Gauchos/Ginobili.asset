@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Manu Ginobili
   effectDescription: x4 de mult cada 3 rondas
   funDescription: Basta de triples, que sea x4
-  cost: 4
-  rarity: 0
+  cost: 8
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: ab16d8c61b9606f4f86a64c0d853a91f, type: 2}

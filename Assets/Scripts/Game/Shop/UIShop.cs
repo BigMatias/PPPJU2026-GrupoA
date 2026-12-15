@@ -9,6 +9,9 @@ public class UIShop : MonoBehaviour
     [SerializeField] private GameObject _shopPanel;
     [SerializeField] private TMP_Text _moneyText;
     [SerializeField] private Button _continueButton;
+    [SerializeField] private Button _rerollButton;
+    [SerializeField] private TMP_Text _rerollText;
+    [SerializeField] private TMP_Text _messageText;
     [SerializeField] private ShopManager _shopManager;
 
     private Action _onContinue;
@@ -16,6 +19,7 @@ public class UIShop : MonoBehaviour
     private void Awake()
     {
         _continueButton.onClick.AddListener(OnContinueClicked);
+        _rerollButton.onClick.AddListener(OnRerollClicked);
         _shopPanel.SetActive(false);
     }
 
@@ -32,13 +36,19 @@ public class UIShop : MonoBehaviour
     private void OnDestroy()
     {
         _continueButton.onClick.RemoveListener(OnContinueClicked);
+        _rerollButton.onClick.RemoveListener(OnRerollClicked);
     }
 
-    public void Open(Action onContinue)
+    public void Open(Action onContinue, string reward)
     {
         _onContinue = onContinue;
         _shopPanel.SetActive(true);
+        _rerollText.text = "REROLL $" + _shopManager.RerollCost;
+        ShowMessage(reward);
+        RefreshReroll();
     }
+
+    public void ShowMessage(string message) => _messageText.text = message;
 
     private void OnContinueClicked()
     {
@@ -50,5 +60,13 @@ public class UIShop : MonoBehaviour
         onContinue?.Invoke();
     }
 
-    private void UpdateMoney(int money) => _moneyText.text = "$" + money;
+    private void OnRerollClicked() => _shopManager.Reroll();
+
+    private void UpdateMoney(int money)
+    {
+        _moneyText.text = "$" + money;
+        RefreshReroll();
+    }
+
+    private void RefreshReroll() => _rerollButton.interactable = _shopManager.CanAfford(_shopManager.RerollCost);
 }

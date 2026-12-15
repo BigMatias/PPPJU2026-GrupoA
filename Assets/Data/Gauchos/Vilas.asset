@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Vilas
   effectDescription: x3 de mult cuando juegas la carta de menor valor
   funDescription: Simplemente la leyenda
-  cost: 5
-  rarity: 0
+  cost: 12
+  rarity: 2
   effects:
   - {fileID: 11400000, guid: c64774f4f307bdc4ebb3913a78fec890, type: 2}
