@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Quino
   effectDescription: +4 de mult por cada ORO jugado
   funDescription: "TesORO nacional el se\xF1or"
-  cost: 3
-  rarity: 0
+  cost: 7
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: 6bf174f5e69569144acbefe671efee6c, type: 2}

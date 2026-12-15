@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class MoneyDataSO : ScriptableObject
 {
-    public int moneyForRound;
-    public int moneyForExtraHands;
-    public int moneyNeededForInterest;
+    public int moneyForMesa = 4;
+    public int moneyPerHandLeft = 1;
+    public int moneyForChico = 3;
 }

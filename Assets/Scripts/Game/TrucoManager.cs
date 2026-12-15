@@ -5,7 +5,6 @@ public class TrucoManager : MonoBehaviour
     [Header("Gameplay")]
     [SerializeField] private GameManager _gm;
     [SerializeField] private UIConsole _uiConsole;
-    [SerializeField] private ScoreManager _scoreManager;
 
     [Header("Audio Clips")]
     [SerializeField] private AudioClip _trucoSound;
@@ -14,12 +13,16 @@ public class TrucoManager : MonoBehaviour
     [SerializeField] private AudioClip _denySound;
 
     public TrucoState TrucoState { get; private set; } = TrucoState.None;
+    public TrucoState AcceptedState { get; private set; } = TrucoState.None;
+    public bool DeniedByEnemy { get; private set; }
 
     private CallOwner _ownerAllowedToRaise = CallOwner.None;
 
     public void ResetHand()
     {
         TrucoState = TrucoState.None;
+        AcceptedState = TrucoState.None;
+        DeniedByEnemy = false;
         _ownerAllowedToRaise = CallOwner.None;
     }
 
@@ -65,7 +68,7 @@ public class TrucoManager : MonoBehaviour
 
         _uiConsole.Write("Quiero", owner);
         AudioEvents.RaisePlaySFX(_acceptSound);
-        _scoreManager.ApplyTrucoMult(TrucoState);
+        AcceptedState = TrucoState;
         _ownerAllowedToRaise = TrucoState == TrucoState.ValeCuatro ? CallOwner.None : owner;
         _gm.ResolveCall();
     }
@@ -77,6 +80,7 @@ public class TrucoManager : MonoBehaviour
 
         _uiConsole.Write("No quiero", owner);
         AudioEvents.RaisePlaySFX(_denySound);
+        DeniedByEnemy = owner == CallOwner.Enemy;
         _gm.EndRound(owner == CallOwner.Enemy);
     }
 }

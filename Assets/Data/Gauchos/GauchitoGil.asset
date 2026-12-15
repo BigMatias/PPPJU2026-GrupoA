@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Gauchito Gil
   effectDescription: +4 de mult
   funDescription: "Hay que tener f\xE9 en \xE9l"
-  cost: 3
-  rarity: 0
+  cost: 8
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: a8e54dc78f5a5d046972ce0447dc7b60, type: 2}

@@ -6,11 +6,23 @@ public class MoneySystem : MonoBehaviour
 
     public int CurrentMoney { get; private set; }
 
-    public void AddMoneyForWinningRound(int extraHands)
+    public string AddMesaReward(int handsLeft, bool chicoCompleted)
     {
-        int calculation = _data.moneyForRound + (_data.moneyForRound * extraHands);
-        int interest = calculation / _data.moneyNeededForInterest;
-        AddMoney(calculation + interest);
+        int handsMoney = handsLeft * _data.moneyPerHandLeft;
+        int total = _data.moneyForMesa + handsMoney;
+        string summary = $"Mesa completada: +${_data.moneyForMesa}";
+
+        if (handsMoney > 0)
+            summary += $"\nManos restantes: +${handsMoney}";
+
+        if (chicoCompleted)
+        {
+            total += _data.moneyForChico;
+            summary += $"\nChico completado: +${_data.moneyForChico}";
+        }
+
+        AddMoney(total);
+        return summary;
     }
 
     public void AddMoney(int money) => SetMoney(CurrentMoney + money);

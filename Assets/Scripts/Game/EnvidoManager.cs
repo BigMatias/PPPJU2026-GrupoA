@@ -66,7 +66,10 @@ public class EnvidoManager : MonoBehaviour
         _uiConsole.Write($"Your points: {playerPoints}", ConsoleOwner.Player);
         _uiConsole.Write($"Enemy points: {enemyPoints}", ConsoleOwner.Enemy);
 
-        if (playerPoints >= enemyPoints)
+        if (playerPoints == enemyPoints)
+            _uiConsole.Write("Empate: gana el mano", ConsoleOwner.System);
+
+        if (playerPoints > enemyPoints || (playerPoints == enemyPoints && _cardManager.PlayerIsMano))
         {
             _uiConsole.Write("You win!", ConsoleOwner.Player);
             _scoreManager.AddEnvidoPoints(EnvidoState);
@@ -76,6 +79,7 @@ public class EnvidoManager : MonoBehaviour
         else
         {
             _uiConsole.Write("Enemy wins!", ConsoleOwner.Enemy);
+            _scoreManager.RemoveEnvidoPoints(EnvidoState);
             AudioEvents.RaisePlaySFX(_envidoLoseSound);
             _gauchosManager.Trigger(GauchoTrigger.LoseEnvido);
         }

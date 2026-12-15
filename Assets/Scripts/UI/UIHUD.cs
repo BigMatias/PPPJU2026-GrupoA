@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,7 @@ public class UIHUD : MonoBehaviour
     [SerializeField] private GameManager _gm;
     [SerializeField] private TrucoManager _trucoManager;
     [SerializeField] private EnvidoManager _envidoManager;
+    [SerializeField] private ScoreManager _scoreManager;
 
     [Header("Truco")]
     [SerializeField] private Button _trucoButton;
@@ -26,6 +28,10 @@ public class UIHUD : MonoBehaviour
     [SerializeField] private GameObject _panelAcceptDeny;
     [SerializeField] private Button _acceptButton;
     [SerializeField] private Button _denyButton;
+    [SerializeField] private TextMeshProUGUI _callText;
+    [SerializeField] private TextMeshProUGUI _callHintText;
+    [SerializeField] private string _trucoDenyHint = "No quiero: pierde";
+    [SerializeField] private string _envidoDenyHint = "No quiero: sin puntos";
 
     private bool _envidoMenuOpen;
 
@@ -93,8 +99,46 @@ public class UIHUD : MonoBehaviour
         _backButton.gameObject.SetActive(_envidoMenuOpen);
 
         _mazoButton.gameObject.SetActive(_gm.CanAct(CallOwner.Player) && !_envidoMenuOpen && !enemyTrucoPending);
-        _panelAcceptDeny.SetActive(_gm.CanRespondToCall(CallOwner.Player));
+        bool mustRespond = _gm.CanRespondToCall(CallOwner.Player);
+        _panelAcceptDeny.SetActive(mustRespond);
+        if (mustRespond)
+            ShowCall();
     }
+
+    private void ShowCall()
+    {
+        if (_gm.CurrentCall == CallType.Truco)
+        {
+            TrucoState state = _trucoManager.TrucoState;
+            _callText.text = GetTrucoName(state);
+            string denyHint = _trucoDenyHint;
+            if (_trucoManager.AcceptedState != TrucoState.None)
+                denyHint += $" (x{_scoreManager.GetTrucoLoseMult(_trucoManager.AcceptedState):0.##})";
+
+            _callHintText.text = $"Victoria: x{_scoreManager.GetTrucoWinMult(state):0.##}\nDerrota: x{_scoreManager.GetTrucoLoseMult(state):0.##}\n{denyHint}";
+        }
+        else
+        {
+            EnvidoState state = _envidoManager.EnvidoState;
+            _callText.text = GetEnvidoName(state);
+            _callHintText.text = $"Victoria: +{_scoreManager.GetEnvidoWinPoints(state):0.##}\nDerrota: -{_scoreManager.GetEnvidoLostPoints(state):0.##}\n{_envidoDenyHint}";
+        }
+    }
+
+    private string GetTrucoName(TrucoState state) => state switch
+    {
+        TrucoState.Retruco => "¡QUIERO RETRUCO!",
+        TrucoState.ValeCuatro => "¡QUIERO VALE CUATRO!",
+        _ => "¡TRUCO!"
+    };
+
+    private string GetEnvidoName(EnvidoState state) => state switch
+    {
+        EnvidoState.EnvidoEnvido => "¡ENVIDO, ENVIDO!",
+        EnvidoState.RealEnvido => "¡REAL ENVIDO!",
+        EnvidoState.FaltaEnvido => "¡FALTA ENVIDO!",
+        _ => "¡ENVIDO!"
+    };
 
     private void OnPauseChanged(bool isPaused) => Refresh();
 

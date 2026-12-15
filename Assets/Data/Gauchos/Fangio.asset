@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Fangio
   effectDescription: +4 de mult por cada BASTO jugado
   funDescription: Verstappen? No conozco esa calle
-  cost: 3
-  rarity: 0
+  cost: 7
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: 55b852b7b75c20f47be4617b4feee8c3, type: 2}

@@ -54,6 +54,12 @@ public class RunManager : MonoBehaviour
         foreach (GauchoInstance gaucho in _gauchosManager.Gauchos)
             data.gauchos.Add(new SaveData.GauchoSave { id = gaucho.data.name, stack = gaucho.stack });
 
+        if (inShop)
+        {
+            data.shopGauchos = _shopManager.GetGauchoOfferIds();
+            data.shopCards = _shopManager.GetCardOfferIds();
+        }
+
         SaveManager.Save(data);
     }
 
@@ -77,13 +83,31 @@ public class RunManager : MonoBehaviour
             gauchos.Add(gauchoData);
         }
 
+        List<GauchoDataSO> gauchoOffers = new();
+        foreach (string id in data.shopGauchos)
+        {
+            GauchoDataSO gauchoData = _shopManager.FindGaucho(id);
+            if (gauchoData == null)
+                return RejectSave($"gaucho desconocido en la tienda '{id}'");
+            gauchoOffers.Add(gauchoData);
+        }
+
+        List<CardDataSO> cardOffers = new();
+        foreach (string id in data.shopCards)
+        {
+            CardDataSO card = _shopManager.FindCard(id);
+            if (card == null)
+                return RejectSave($"carta desconocida en la tienda '{id}'");
+            cardOffers.Add(card);
+        }
+
         _deck.SetCards(cards);
         for (int i = 0; i < gauchos.Count; i++)
             _gauchosManager.AddGaucho(gauchos[i], data.gauchos[i].stack);
 
         _moneySystem.SetMoney(data.money);
         _gameManager.SetHandsPlayed(data.handsPlayedThisRun);
-        _roundManager.ContinueRun(data);
+        _roundManager.ContinueRun(data, gauchoOffers, cardOffers);
         return true;
     }
 

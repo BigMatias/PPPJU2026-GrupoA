@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: MultForLowestCard
   m_EditorClassIdentifier: Assembly-CSharp::EffectMultForLowestCard
   triggerEvent: 1
-  oncePerHand: 0
+  oncePerHand: 1
   _bonus: 3

@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Moria
   effectDescription: +8 puntos por cada ORO jugado
   funDescription: "\xBFQui\xE9nes son?"
-  cost: 3
+  cost: 4
   rarity: 0
   effects:
   - {fileID: 11400000, guid: 233777ba6b458664fa90b1d9636918a1, type: 2}

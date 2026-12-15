@@ -13,6 +13,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Vector3 _tableSize = new(1f, 1f, 1f);
     [SerializeField] private ParticleSystem _particles;
     [SerializeField] private Color _outlineColor = Color.yellow;
+    [SerializeField] private Color _winnerOutlineColor = new(1f, 0.8f, 0.2f);
     [SerializeField] private float _outlineScale = 1.04f;
 
     public Card _card;
@@ -70,6 +71,8 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         _card = card;
         _renderer.sortingOrder = _baseSortingOrder;
         _outlineSR.sortingOrder = _baseSortingOrder - 1;
+        _outlineSR.color = _outlineColor;
+        SetOutline(false);
         ShowFront();
     }
 
@@ -111,6 +114,8 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (gameObject.layer != (int)Layers.Player) return;
+
         SetOutline(false);
         OnCardPointed_ChangeSize(false);
     }
@@ -145,6 +150,8 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         transform.localScale = _tableSize;
         _renderer.sortingOrder = _baseSortingOrder + 1;
         _outlineSR.sortingOrder = _baseSortingOrder;
+        _outlineSR.color = _winnerOutlineColor;
+        SetOutline(true);
         transform.DOPunchScale(_tableSize * 1.05f, 1f, 3, .35f).SetLink(gameObject);
     }
 

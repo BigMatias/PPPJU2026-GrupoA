@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Messi
   effectDescription: +8 puntos por cada COPA jugada
   funDescription: "Ya gan\xF3 todo con la pelota, ahora le toca en el truco"
-  cost: 3
+  cost: 4
   rarity: 0
   effects:
   - {fileID: 11400000, guid: f3221fbaa9dd11a43843667bd9fc103e, type: 2}

@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: La Mano de Dios
   effectDescription: "+10 puntos si se perdi\xF3 en la mano anterior"
   funDescription: Diegooo, Diegooo
-  cost: 3
+  cost: 4
   rarity: 0
   effects:
   - {fileID: 11400000, guid: 7bcfb6b4555ba69468263de276fe40f1, type: 2}
