@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Ricardo Fort
   effectDescription: +10 de mult si se tiene FLOR
   funDescription: Miameee
-  cost: 3
+  cost: 5
   rarity: 0
   effects:
   - {fileID: 11400000, guid: f0cf170c9e626b0458169b2d0c800d84, type: 2}

@@ -19,6 +19,7 @@ public class UiPoints : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _textTotalPoints;
     [SerializeField] private TextMeshProUGUI _textPoints;
     [SerializeField] private TextMeshProUGUI _textMult;
+    [SerializeField] private TextMeshProUGUI _textBonus;
 
     [Header("Game info")]
     [SerializeField] private TextMeshProUGUI _textMoney;
@@ -44,6 +45,9 @@ public class UiPoints : MonoBehaviour
     private float _shownPoints;
     private float _shownMult;
     private float _visualTotalPoints;
+    private bool _playingStep;
+
+    public bool IsPlaying => _playingStep || _steps.Count > 0;
 
     private void OnEnable()
     {
@@ -53,6 +57,7 @@ public class UiPoints : MonoBehaviour
         GameplayEvents.OnScoreCalculated += OnScoreCalculated;
         GameplayEvents.OnRunInfoChanged += UpdateRoundInfo;
         GameplayEvents.OnMoneyChanged += UpdateMoney;
+        _textBonus.alpha = 0f;
         _stepsCoroutine = StartCoroutine(PlaySteps());
     }
 
@@ -65,6 +70,8 @@ public class UiPoints : MonoBehaviour
         GameplayEvents.OnRunInfoChanged -= UpdateRoundInfo;
         GameplayEvents.OnMoneyChanged -= UpdateMoney;
         StopCoroutine(_stepsCoroutine);
+        _steps.Clear();
+        _playingStep = false;
     }
 
     private void OnDestroy()
@@ -73,6 +80,8 @@ public class UiPoints : MonoBehaviour
         _textPoints.transform.DOKill();
         _textMult.transform.DOKill();
         _textTotalPoints.transform.DOKill();
+        _textBonus.DOKill();
+        _textBonus.transform.DOKill();
     }
 
     private void OnScoreChanged(float points, float mult, string bonus)
@@ -110,11 +119,14 @@ public class UiPoints : MonoBehaviour
 
             ScoreStep step = _steps[0];
             _steps.RemoveAt(0);
+            _playingStep = true;
 
             if (step.isFinal)
                 yield return PlayFinalStep(step);
             else
                 yield return PlayScoreStep(step);
+
+            _playingStep = false;
         }
     }
 
@@ -137,6 +149,7 @@ public class UiPoints : MonoBehaviour
         }
         else
         {
+            ShowBonus(step.bonus);
             yield return new WaitForSeconds(_bonusStepTime);
         }
     }
@@ -161,6 +174,17 @@ public class UiPoints : MonoBehaviour
         _shownMult = mult;
         _textPoints.text = points.ToString("0.##");
         _textMult.text = mult.ToString("0.##");
+    }
+
+    private void ShowBonus(string bonus)
+    {
+        _textBonus.DOKill();
+        _textBonus.transform.DOKill();
+        _textBonus.text = bonus;
+        _textBonus.alpha = 1f;
+        _textBonus.transform.localScale = Vector3.one * 0.6f;
+        _textBonus.transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack);
+        _textBonus.DOFade(0f, 0.4f).SetDelay(_bonusStepTime + 0.4f);
     }
 
     private void Punch(Transform target)

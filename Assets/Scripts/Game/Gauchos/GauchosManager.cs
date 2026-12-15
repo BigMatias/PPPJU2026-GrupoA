@@ -26,6 +26,15 @@ public class GauchosManager : MonoBehaviour
         GameplayEvents.RaiseGauchoAdded(data);
     }
 
+    public bool RemoveGaucho(GauchoInstance gaucho)
+    {
+        if (!_gauchos.Remove(gaucho))
+            return false;
+
+        GameplayEvents.RaiseGauchoSold(gaucho.data);
+        return true;
+    }
+
     public void SetContext(Card playedCard = null, IReadOnlyList<Card> hand = null, bool? wonLastRound = null)
     {
         if (playedCard != null)

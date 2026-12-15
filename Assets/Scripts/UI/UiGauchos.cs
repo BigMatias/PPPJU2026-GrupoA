@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class UiGauchos : MonoBehaviour
 {
+    [SerializeField] private GauchosManager _gauchosManager;
     [SerializeField] private UiGauchoVisuals[] _slots;
     [SerializeField] private UiGauchoTooltip _tooltip;
     [SerializeField] private TextMeshProUGUI _textCount;
@@ -19,11 +20,13 @@ public class UiGauchos : MonoBehaviour
     private void OnEnable()
     {
         GameplayEvents.OnGauchoAdded += AddGaucho;
+        GameplayEvents.OnGauchoSold += OnGauchoSold;
     }
 
     private void OnDisable()
     {
         GameplayEvents.OnGauchoAdded -= AddGaucho;
+        GameplayEvents.OnGauchoSold -= OnGauchoSold;
     }
 
     public void PlayActivation(int slot, string bonus, bool isMult)
@@ -41,6 +44,18 @@ public class UiGauchos : MonoBehaviour
 
         _slots[_gauchos].SetUp(data, _tooltip);
         _gauchos++;
+        UpdateCount();
+    }
+
+    private void OnGauchoSold(GauchoDataSO data)
+    {
+        _gauchos = 0;
+        foreach (UiGauchoVisuals slot in _slots)
+            slot.Clear();
+
+        foreach (GauchoInstance gaucho in _gauchosManager.Gauchos)
+            AddGaucho(gaucho.data);
+
         UpdateCount();
     }
 

@@ -7,6 +7,7 @@ public class UIHUD : MonoBehaviour
     [SerializeField] private GameManager _gm;
     [SerializeField] private TrucoManager _trucoManager;
     [SerializeField] private EnvidoManager _envidoManager;
+    [SerializeField] private ScoreManager _scoreManager;
 
     [Header("Truco")]
     [SerializeField] private Button _trucoButton;
@@ -29,8 +30,8 @@ public class UIHUD : MonoBehaviour
     [SerializeField] private Button _denyButton;
     [SerializeField] private TextMeshProUGUI _callText;
     [SerializeField] private TextMeshProUGUI _callHintText;
-    [SerializeField] private string _trucoDenyHint = "If you refuse, you lose the hand";
-    [SerializeField] private string _envidoDenyHint = "If you refuse, the rival scores the envido";
+    [SerializeField] private string _trucoDenyHint = "No quiero: pierde";
+    [SerializeField] private string _envidoDenyHint = "No quiero: sin puntos";
 
     private bool _envidoMenuOpen;
 
@@ -106,9 +107,22 @@ public class UIHUD : MonoBehaviour
 
     private void ShowCall()
     {
-        bool isTruco = _gm.CurrentCall == CallType.Truco;
-        _callText.text = isTruco ? GetTrucoName(_trucoManager.TrucoState) : GetEnvidoName(_envidoManager.EnvidoState);
-        _callHintText.text = isTruco ? _trucoDenyHint : _envidoDenyHint;
+        if (_gm.CurrentCall == CallType.Truco)
+        {
+            TrucoState state = _trucoManager.TrucoState;
+            _callText.text = GetTrucoName(state);
+            string denyHint = _trucoDenyHint;
+            if (_trucoManager.AcceptedState != TrucoState.None)
+                denyHint += $" (x{_scoreManager.GetTrucoLoseMult(_trucoManager.AcceptedState):0.##})";
+
+            _callHintText.text = $"Victoria: x{_scoreManager.GetTrucoWinMult(state):0.##}\nDerrota: x{_scoreManager.GetTrucoLoseMult(state):0.##}\n{denyHint}";
+        }
+        else
+        {
+            EnvidoState state = _envidoManager.EnvidoState;
+            _callText.text = GetEnvidoName(state);
+            _callHintText.text = $"Victoria: +{_scoreManager.GetEnvidoWinPoints(state):0.##}\nDerrota: -{_scoreManager.GetEnvidoLostPoints(state):0.##}\n{_envidoDenyHint}";
+        }
     }
 
     private string GetTrucoName(TrucoState state) => state switch

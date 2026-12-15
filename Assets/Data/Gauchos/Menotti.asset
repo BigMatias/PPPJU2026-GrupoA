@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Menotti
   effectDescription: +8 puntos por cada ESPADA jugada
   funDescription: "El que es campe\xF3n hace lo que quiere"
-  cost: 3
+  cost: 4
   rarity: 0
   effects:
   - {fileID: 11400000, guid: f423d0354f1018d41a8d7becf35fef50, type: 2}

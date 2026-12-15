@@ -13,6 +13,8 @@ public class SaveData
     public bool inShop;
     public List<string> deck = new();
     public List<GauchoSave> gauchos = new();
+    public List<string> shopGauchos = new();
+    public List<string> shopCards = new();
 
     [Serializable]
     public class GauchoSave

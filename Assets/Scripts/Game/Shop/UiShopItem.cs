@@ -16,6 +16,7 @@ public class UiShopItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private UiGauchoTooltip _tooltip;
 
     public GauchoDataSO Data { get; private set; }
+    public GauchoInstance Gaucho { get; private set; }
 
     private void Awake()
     {
@@ -27,12 +28,14 @@ public class UiShopItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     {
         GameplayEvents.OnMoneyChanged += OnMoneyChanged;
         GameplayEvents.OnGauchoAdded += OnGauchoAdded;
+        GameplayEvents.OnGauchoSold += OnGauchoAdded;
     }
 
     private void OnDisable()
     {
         GameplayEvents.OnMoneyChanged -= OnMoneyChanged;
         GameplayEvents.OnGauchoAdded -= OnGauchoAdded;
+        GameplayEvents.OnGauchoSold -= OnGauchoAdded;
     }
 
     private void OnDestroy()
@@ -54,10 +57,21 @@ public class UiShopItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         RefreshState();
     }
 
+    public void SetupForSale(ShopManager shopManager, GauchoInstance gaucho, UiGauchoTooltip tooltip)
+    {
+        _shopManager = shopManager;
+        _tooltip = tooltip;
+        Gaucho = gaucho;
+        Data = gaucho.data;
+        _btnBuy.image.sprite = Data.sprite;
+        _textCost.text = "VENDER $" + shopManager.GetSellPrice(Data);
+        _textName.text = Data.jokerName;
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         transform.DOScale(_hoverScale, 0.15f).SetUpdate(true);
-        _tooltip.Show(Data, (RectTransform)transform, true);
+        _tooltip.Show(Data, (RectTransform)transform, Gaucho == null);
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -72,9 +86,15 @@ public class UiShopItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     private void RefreshState()
     {
-        if (_shopManager != null)
+        if (_shopManager != null && Gaucho == null)
             _btnBuy.interactable = _shopManager.CanBuyGaucho(Data);
     }
 
-    private void ButtonClicked() => _shopManager.BuyGaucho(this);
+    private void ButtonClicked()
+    {
+        if (Gaucho != null)
+            _shopManager.SellGaucho(this);
+        else
+            _shopManager.BuyGaucho(this);
+    }
 }

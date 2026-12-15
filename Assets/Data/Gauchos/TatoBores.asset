@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Tato Bores
   effectDescription: +4 de mult por cada COPA jugada
   funDescription: Vermouth con papas fritas y Good Show
-  cost: 3
-  rarity: 0
+  cost: 7
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: c32a8b7db654be94c9618f4fe581fd3b, type: 2}

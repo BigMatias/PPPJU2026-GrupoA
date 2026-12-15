@@ -16,9 +16,9 @@ MonoBehaviour:
   prefabShop: {fileID: 6261329697118764690, guid: 777c6b85157f15a4aa25f2af0ca56eee, type: 3}
   sprite: {fileID: -838082972, guid: cdbdcd5cac106234cb7ffd2fde0c1e36, type: 3}
   jokerName: Charly
-  effectDescription: 1 en 4 chances de otorgar x8 de mult
+  effectDescription: 1 en 4 chances de otorgar x5 de mult
   funDescription: "Qu\xE9 hara para pasar su tiempo?"
-  cost: 3
-  rarity: 0
+  cost: 9
+  rarity: 1
   effects:
   - {fileID: 11400000, guid: a642b147fbf3e1c4e962ff574ba56c5d, type: 2}

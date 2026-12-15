@@ -52,7 +52,7 @@ public class EnemyAI : MonoBehaviour
         int decision = Random.Range(0, 100);
 
         if (decision < _rejectChance)
-            _gm.Fold(CallOwner.Enemy);
+            _gm.DenyCall(CallOwner.Enemy);
         else if (decision >= _acceptThreshold && _trucoManager.CanRaise(CallOwner.Enemy))
             _trucoManager.Raise(CallOwner.Enemy);
         else

@@ -12,25 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d628d5b011292c4193491b272aabdc0, type: 3}
   m_Name: RunData
   m_EditorClassIdentifier: Assembly-CSharp::RunDataSO
-  totalHands: 0
-  handsPlayed: 0
-  pointsNeededToWinMesa: 0
-  currentMesaPoints: 0
   chicosNeededToWin: 10
   basePoints: 5
   baseMult: 1
   handsPerRound: 3
-  chanceToBeDealer: 0.5
-  mesasPerChico: 3
   cardPointMultiplier: 1
+  roundWonCardPercent: 0.5
+  unusedCardPercent: 0.75
   envidoPoints: 10
-  envidoEnvidoPoints: 20
-  realEnvidoPoints: 30
-  faltaEnvidoPoints: 50
-  trucoMult: 1.5
-  retrucoMult: 2
-  valeCuatroMult: 3
+  envidoEnvidoPoints: 15
+  realEnvidoPoints: 20
+  faltaEnvidoPoints: 35
+  envidoLostPoints: 5
+  envidoEnvidoLostPoints: 7
+  realEnvidoLostPoints: 10
+  faltaEnvidoLostPoints: 20
+  envidoDeniedPoints: 3
+  envidoEnvidoDeniedPoints: 5
+  realEnvidoDeniedPoints: 7
+  faltaEnvidoDeniedPoints: 10
+  trucoWinMult: 2
+  retrucoWinMult: 3
+  valeCuatroWinMult: 4
+  trucoLoseMult: 0.75
+  retrucoLoseMult: 0.5
+  valeCuatroLoseMult: 0.25
+  trucoDeniedMult: 1.25
+  retrucoDeniedMult: 2
+  valeCuatroDeniedMult: 3
   pointsOnRoundWon: 0
   chicos:
   - pointsPerMesa: 320000006400000096000000
   - pointsPerMesa: c8000000fa0000002c010000
+  - pointsPerMesa: 5e010000a9010000f4010000
+  - pointsPerMesa: 3f020000a302000020030000
+  - pointsPerMesa: 840300001a040000b0040000
+  - pointsPerMesa: 460500000e060000d6060000
+  - pointsPerMesa: d0070000ca080000c4090000
+  - pointsPerMesa: f00a00004e0c0000ac0d0000
+  - pointsPerMesa: 3c0f0000fe100000c0120000
+  - pointsPerMesa: b41400000c17000064190000

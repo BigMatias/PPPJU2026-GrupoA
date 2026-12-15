@@ -165,6 +165,7 @@ public class GameManager : MonoBehaviour
         {
             uiConsole.Write("You won the hand", ConsoleOwner.Player);
             scoreManager.AddRoundWonPoints();
+            scoreManager.AddUnusedCardsPoints(hand.PlayerHand);
             AudioEvents.RaisePlaySFX(_roundWonSound);
             if (trucoManager.TrucoState != TrucoState.None)
                 gauchosManager.Trigger(GauchoTrigger.WinTruco);
@@ -180,6 +181,11 @@ public class GameManager : MonoBehaviour
         gauchosManager.SetContext(hand: hand.InitialPlayerHand, wonLastRound: playerWon);
         gauchosManager.Trigger(GauchoTrigger.ScoreCalculation);
         gauchosManager.Trigger(GauchoTrigger.RoundEnd);
+
+        if (trucoManager.DeniedByEnemy)
+            scoreManager.ApplyTrucoDenied(trucoManager.TrucoState);
+        else
+            scoreManager.ApplyTrucoResult(trucoManager.AcceptedState, playerWon);
 
         scoreManager.NotifyFinalScore();
         gauchosManager.ResetHandActivations();

@@ -11,6 +11,7 @@ public static class GameplayEvents
     public static event Action<int, float> OnMesaStarted;
     public static event Action<int, int, int> OnRunInfoChanged;
     public static event Action<GauchoDataSO> OnGauchoAdded;
+    public static event Action<GauchoDataSO> OnGauchoSold;
     public static event Action<int> OnGauchoActivated;
     public static event Action OnRunWon;
     public static event Action OnRunLost;
@@ -25,6 +26,7 @@ public static class GameplayEvents
     public static void RaiseMesaStarted(int pointsNeeded, float currentScore) => OnMesaStarted?.Invoke(pointsNeeded, currentScore);
     public static void RaiseRunInfoChanged(int mesa, int chico, int handsLeft) => OnRunInfoChanged?.Invoke(mesa, chico, handsLeft);
     public static void RaiseGauchoAdded(GauchoDataSO gaucho) => OnGauchoAdded?.Invoke(gaucho);
+    public static void RaiseGauchoSold(GauchoDataSO gaucho) => OnGauchoSold?.Invoke(gaucho);
     public static void RaiseGauchoActivated(int slot) => OnGauchoActivated?.Invoke(slot);
     public static void RaiseRunWon() => OnRunWon?.Invoke();
     public static void RaiseRunLost() => OnRunLost?.Invoke();

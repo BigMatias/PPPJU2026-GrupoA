@@ -78,8 +78,10 @@ public class UiGauchoVisuals : MonoBehaviour, IPointerEnterHandler, IPointerExit
         _tooltip.Hide();
     }
 
-    private void Clear()
+    public void Clear()
     {
+        transform.DOKill();
+        transform.localScale = _baseScale;
         _data = null;
         _image.sprite = null;
         _image.color = new Color(1f, 1f, 1f, 0f);

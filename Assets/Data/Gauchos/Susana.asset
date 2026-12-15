@@ -18,7 +18,7 @@ MonoBehaviour:
   jokerName: Susana
   effectDescription: +8 puntos por cada BASTO jugado
   funDescription: 222.000 goles convertidos
-  cost: 3
+  cost: 4
   rarity: 0
   effects:
   - {fileID: 11400000, guid: 9cab863a50a072947adfe4dd52aa4238, type: 2}

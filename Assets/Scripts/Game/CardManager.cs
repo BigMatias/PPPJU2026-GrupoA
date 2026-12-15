@@ -17,6 +17,8 @@ public class CardManager : MonoBehaviour
     private Card _enemyCardPlayed;
     private bool _playerIsMano;
 
+    public bool PlayerIsMano => _playerIsMano;
+
     public bool IsFirstRound() => _roundResults.Count == 0;
 
     public void ResetHand(bool playerIsMano)
@@ -87,6 +89,9 @@ public class CardManager : MonoBehaviour
 
         if (winningCard != null)
             winningCard.cardGO.GetComponent<CardView>().SetCardToWinner();
+
+        if (result == RoundWon.Player)
+            _scoreManager.AddRoundWonCardPoints(_playerCardPlayed);
 
         _roundResults.Add(result);
         _playerCardPlayed = null;
