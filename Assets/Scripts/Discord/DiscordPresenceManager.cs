@@ -6,7 +6,6 @@ using UnityEngine.SceneManagement;
 public class DiscordPresenceManager : MonoBehaviour
 {
     private const string ResourcesName = "DiscordPresence";
-
     private enum PresenceContext { Menu, Tutorial, Run, RunWon, RunLost }
 
     [Header("References")]
@@ -24,28 +23,36 @@ public class DiscordPresenceManager : MonoBehaviour
     [Header("Config")]
     [SerializeField] private float minSecondsBetweenUpdates = 2f;
 
+    private static DiscordPresenceManager activeInstance;
     private PresenceContext context = PresenceContext.Menu;
     private DateTime runStart = DateTime.UtcNow;
     private int chico, mesa, handsLeft, pointsNeeded, money;
     private float mesaScore;
-    private bool paused;
-
-    private bool dirty = true;
     private float nextUpdateTime;
+    private bool paused;
+    private bool hasPendingChanges = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Bootstrap()
+    private static void CreateOnStartup()
     {
+        if (activeInstance != null)
+            return;
+
         DiscordPresenceManager prefab = Resources.Load<DiscordPresenceManager>(ResourcesName);
 
         if (prefab != null)
             Instantiate(prefab);
-        else
-            Debug.LogWarning($"[Discord] No se encontró el prefab '{ResourcesName}' en una carpeta Resources.");
     }
-
-    private void Awake() => DontDestroyOnLoad(gameObject);
-
+    private void Awake()
+    {
+        if (activeInstance != null && activeInstance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        activeInstance = this;
+        DontDestroyOnLoad(gameObject);
+    }
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -68,12 +75,17 @@ public class DiscordPresenceManager : MonoBehaviour
         GameplayEvents.OnRunWon -= OnRunWon;
         GameplayEvents.OnRunLost -= OnRunLost;
     }
+    private void OnDestroy()
+    {
+        if (activeInstance == this)
+            activeInstance = null;
+    }
     private void Update()
     {
-        if (!dirty || Time.unscaledTime < nextUpdateTime || !TrySendPresence())
+        if (!hasPendingChanges || Time.unscaledTime < nextUpdateTime || !TrySendPresence())
             return;
 
-        dirty = false;
+        hasPendingChanges = false;
         nextUpdateTime = Time.unscaledTime + minSecondsBetweenUpdates;
     }
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -95,35 +107,35 @@ public class DiscordPresenceManager : MonoBehaviour
     private void SetContext(PresenceContext context)
     {
         this.context = context;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnRunInfoChanged(int mesa, int chico, int handsLeft)
     {
         this.mesa = mesa;
         this.chico = chico;
         this.handsLeft = handsLeft;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnMesaStarted(int pointsNeeded, float currentScore)
     {
         this.pointsNeeded = pointsNeeded;
         mesaScore = currentScore;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnScoreCalculated(float points, float mult, float total)
     {
         mesaScore = total;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnMoneyChanged(int money)
     {
         this.money = money;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnPauseChanged(bool isPaused)
     {
         paused = isPaused;
-        dirty = true;
+        hasPendingChanges = true;
     }
     private void OnRunWon() => SetContext(PresenceContext.RunWon);
     private void OnRunLost() => SetContext(PresenceContext.RunLost);
