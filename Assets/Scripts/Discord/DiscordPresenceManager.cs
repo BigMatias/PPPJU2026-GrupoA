@@ -24,49 +24,27 @@ public class DiscordPresenceManager : MonoBehaviour
     [Header("Config")]
     [SerializeField] private float minSecondsBetweenUpdates = 2f;
 
-    public static DiscordPresenceManager Instance { get; private set; }
-
-    private PresenceContext _context = PresenceContext.Menu;
-    private DateTime _runStart = DateTime.UtcNow;
-    private int chico;
-    private int mesa;
-    private int handsLeft;
-    private int pointsNeeded;
+    private PresenceContext context = PresenceContext.Menu;
+    private DateTime runStart = DateTime.UtcNow;
+    private int chico, mesa, handsLeft, pointsNeeded, money;
     private float mesaScore;
-    private int money;
     private bool paused;
 
     private bool dirty = true;
     private float nextUpdateTime;
 
-    // Create a prefab in Resources with this script attached, and it will be instantiated automatically when the game starts.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
     {
-        if (Instance != null)
-            return;
-
         DiscordPresenceManager prefab = Resources.Load<DiscordPresenceManager>(ResourcesName);
-        if (prefab == null)
-        {
+
+        if (prefab != null)
+            Instantiate(prefab);
+        else
             Debug.LogWarning($"[Discord] No se encontró el prefab '{ResourcesName}' en una carpeta Resources.");
-            return;
-        }
-
-        Instantiate(prefab);
     }
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-    }
+    private void Awake() => DontDestroyOnLoad(gameObject);
 
     private void OnEnable()
     {
@@ -79,7 +57,6 @@ public class DiscordPresenceManager : MonoBehaviour
         GameplayEvents.OnRunWon += OnRunWon;
         GameplayEvents.OnRunLost += OnRunLost;
     }
-
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -91,53 +68,35 @@ public class DiscordPresenceManager : MonoBehaviour
         GameplayEvents.OnRunWon -= OnRunWon;
         GameplayEvents.OnRunLost -= OnRunLost;
     }
-
-    private void OnDestroy()
-    {
-        if (Instance == this)
-            Instance = null;
-    }
-
-    // Discord limits the frequency of updates: it is marked "dirty" and sent at most every X seconds.
     private void Update()
     {
-        if (!dirty || Time.unscaledTime < nextUpdateTime)
-            return;
-
-        if (!TrySendPresence())
+        if (!dirty || Time.unscaledTime < nextUpdateTime || !TrySendPresence())
             return;
 
         dirty = false;
         nextUpdateTime = Time.unscaledTime + minSecondsBetweenUpdates;
     }
-
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         paused = false;
 
         if (scene.name == gameScene)
         {
-            _context = PresenceContext.Run;
-            _runStart = DateTime.UtcNow;
-            chico = 0;
-            mesa = 0;
-            handsLeft = 0;
-            pointsNeeded = 0;
+            runStart = DateTime.UtcNow;
+            chico = mesa = handsLeft = pointsNeeded = money = 0;
             mesaScore = 0;
-            money = 0;
-        }
-        else if (scene.name == tutorialScene)
-        {
-            _context = PresenceContext.Tutorial;
+            SetContext(PresenceContext.Run);
         }
         else
         {
-            _context = PresenceContext.Menu;
+            SetContext(scene.name == tutorialScene ? PresenceContext.Tutorial : PresenceContext.Menu);
         }
-
+    }
+    private void SetContext(PresenceContext context)
+    {
+        this.context = context;
         dirty = true;
     }
-
     private void OnRunInfoChanged(int mesa, int chico, int handsLeft)
     {
         this.mesa = mesa;
@@ -145,44 +104,29 @@ public class DiscordPresenceManager : MonoBehaviour
         this.handsLeft = handsLeft;
         dirty = true;
     }
-
     private void OnMesaStarted(int pointsNeeded, float currentScore)
     {
         this.pointsNeeded = pointsNeeded;
         mesaScore = currentScore;
         dirty = true;
     }
-
     private void OnScoreCalculated(float points, float mult, float total)
     {
         mesaScore = total;
         dirty = true;
     }
-
     private void OnMoneyChanged(int money)
     {
         this.money = money;
         dirty = true;
     }
-
     private void OnPauseChanged(bool isPaused)
     {
         paused = isPaused;
         dirty = true;
     }
-
-    private void OnRunWon()
-    {
-        _context = PresenceContext.RunWon;
-        dirty = true;
-    }
-
-    private void OnRunLost()
-    {
-        _context = PresenceContext.RunLost;
-        dirty = true;
-    }
-
+    private void OnRunWon() => SetContext(PresenceContext.RunWon);
+    private void OnRunLost() => SetContext(PresenceContext.RunLost);
     private RichPresence BuildPresence()
     {
         RichPresence presence = new RichPresence
@@ -194,7 +138,7 @@ public class DiscordPresenceManager : MonoBehaviour
             }
         };
 
-        switch (_context)
+        switch (context)
         {
             case PresenceContext.Menu:
                 presence.Details = "En el menú principal";
@@ -208,9 +152,10 @@ public class DiscordPresenceManager : MonoBehaviour
 
             case PresenceContext.Run:
                 string chicoTotal = runData != null ? $"/{runData.chicosNeededToWin}" : "";
+                string pauseText = paused ? "En pausa · " : "";
                 presence.Details = $"Chico {chico}{chicoTotal} · Mesa {mesa}";
-                presence.State = $"{(paused ? "En pausa · " : "")}{Mathf.RoundToInt(mesaScore)}/{pointsNeeded} pts · {handsLeft} manos · ${money}";
-                presence.Timestamps = new Timestamps(_runStart);
+                presence.State = $"{pauseText}{Mathf.RoundToInt(mesaScore)}/{pointsNeeded} pts · {handsLeft} manos · ${money}";
+                presence.Timestamps = new Timestamps(runStart);
                 break;
 
             case PresenceContext.RunWon:
@@ -226,8 +171,6 @@ public class DiscordPresenceManager : MonoBehaviour
 
         return presence;
     }
-
-    // [Depende del paquete de Discord] si la api cambia, hay que actualizar esta función.
     private bool TrySendPresence()
     {
         if (discordManager == null || discordManager.client == null)
