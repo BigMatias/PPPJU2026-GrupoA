@@ -123,11 +123,18 @@ public class ShopManager : MonoBehaviour
         if (!_showingCards.Contains(item) || !_moneySystem.TrySpend(GetCardCost(item.Data)))
             return;
 
-        item.Data.wasBought = true;
-        _deck.AddCard(item.Data);
+        _deck.AddCard(CreateBoughtCard(item.Data));
         _showingCards.Remove(item);
         Destroy(item.gameObject);
         _runManager.SaveRun(true);
+    }
+
+    public CardDataSO CreateBoughtCard(CardDataSO data)
+    {
+        CardDataSO boughtCard = Instantiate(data);
+        boughtCard.name = data.name;
+        boughtCard.wasBought = true;
+        return boughtCard;
     }
 
     private void FillShop(List<GauchoDataSO> gauchoOffers, List<CardDataSO> cardOffers)

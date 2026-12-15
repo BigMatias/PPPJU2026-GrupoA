@@ -49,7 +49,12 @@ public class RunManager : MonoBehaviour
         };
 
         foreach (CardDataSO card in _deck.Cards)
-            data.deck.Add(card.name);
+        {
+            if (card.wasBought)
+                data.boughtCards.Add(card.name);
+            else
+                data.deck.Add(card.name);
+        }
 
         foreach (GauchoInstance gaucho in _gauchosManager.Gauchos)
             data.gauchos.Add(new SaveData.GauchoSave { id = gaucho.data.name, stack = gaucho.stack });
@@ -72,6 +77,14 @@ public class RunManager : MonoBehaviour
             if (card == null)
                 return RejectSave($"carta desconocida '{id}'");
             cards.Add(card);
+        }
+
+        foreach (string id in data.boughtCards)
+        {
+            CardDataSO card = _shopManager.FindCard(id);
+            if (card == null)
+                return RejectSave($"carta comprada desconocida '{id}'");
+            cards.Add(_shopManager.CreateBoughtCard(card));
         }
 
         List<GauchoDataSO> gauchos = new();
