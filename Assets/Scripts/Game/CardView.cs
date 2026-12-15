@@ -16,9 +16,10 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Color _winnerOutlineColor = new(1f, 0.8f, 0.2f);
     [SerializeField] private float _outlineScale = 1.04f;
 
-    public Card card;
+    public Card _card;
     private SpriteRenderer _renderer;
     private SpriteRenderer _outlineSR;
+    private Material _cardMaterial;
 
     private int _baseSortingOrder;
 
@@ -28,9 +29,12 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private bool _canBeSelected = false;
 
+    private static readonly int HoloIntensityID = Shader.PropertyToID("_HoloIntensity");
+
     private void Awake()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        _cardMaterial = _renderer.material;
         _baseSortingOrder = _renderer.sortingOrder;
         CreateOutline();
     }
@@ -64,7 +68,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void Setup(Card card)
     {
-        this.card = card;
+        _card = card;
         _renderer.sortingOrder = _baseSortingOrder;
         _outlineSR.sortingOrder = _baseSortingOrder - 1;
         _outlineSR.color = _outlineColor;
@@ -74,15 +78,21 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void ShowFront()
     {
-        if (card == null || card.cardDataSO == null) return;
-        _renderer.sprite = card.cardDataSO.artwork;
-        _outlineSR.sprite = card.cardDataSO.artwork;
+        if (_card == null || _card.cardDataSO == null) return;
+        _renderer.sprite = _card.cardDataSO.artwork;
+        _outlineSR.sprite = _card.cardDataSO.artwork;
+
+        if (_card.cardDataSO.wasBought)
+            _cardMaterial.SetFloat(HoloIntensityID, 0.7f);
     }
 
     public void ShowBack()
     {
         _renderer.sprite = flippedCardImage;
         _outlineSR.sprite = flippedCardImage;
+        
+        if (_card.cardDataSO.wasBought)
+            _cardMaterial.SetFloat(HoloIntensityID, 0f);
     }
 
     public void SetSelected()

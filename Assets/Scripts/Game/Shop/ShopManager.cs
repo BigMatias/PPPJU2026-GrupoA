@@ -123,6 +123,7 @@ public class ShopManager : MonoBehaviour
         if (!_showingCards.Contains(item) || !_moneySystem.TrySpend(GetCardCost(item.Data)))
             return;
 
+        item.Data.wasBought = true;
         _deck.AddCard(item.Data);
         _showingCards.Remove(item);
         Destroy(item.gameObject);
