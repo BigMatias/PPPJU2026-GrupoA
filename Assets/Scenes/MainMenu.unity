@@ -1002,7 +1002,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283351538
   m_fontColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2337,7 +2337,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283351538
   m_fontColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2895,7 +2895,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283351538
   m_fontColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3259,7 +3259,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283351538
   m_fontColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3396,7 +3396,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283789040
   m_fontColor: {r: 0.9411765, g: 0.43137255, b: 0.33333334, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3608,7 +3608,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278783760
+    rgba: 4283351538
   m_fontColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3828,19 +3828,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 626991844459029206, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 802724271239696613, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 934643676497812281, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1626710263212106453, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3068380736765175243, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_Pivot.x
@@ -3926,21 +3926,25 @@ PrefabInstance:
       propertyPath: m_Name
       value: CanvasSettings
       objectReference: {fileID: 0}
+    - target: {fileID: 4821191413705427539, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6421017850162577467, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6778861432632650563, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8738051296313679777, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9187570087337400398, guid: bcccdb71821e35d41b0287d9efa9a605, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

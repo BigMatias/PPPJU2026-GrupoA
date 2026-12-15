@@ -113,6 +113,7 @@ public class UiPoints : MonoBehaviour
         {
             if (_steps.Count == 0)
             {
+                _gauchos.ResetActivationPitch();
                 yield return null;
                 continue;
             }

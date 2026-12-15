@@ -10,10 +10,19 @@ public class UiGauchos : MonoBehaviour
     [SerializeField] private Color _pointsColor = new(0.12f, 0.35f, 0.78f);
     [SerializeField] private Color _multColor = new(0.78f, 0.16f, 0.12f);
 
+    [Header("Activation Sound")]
+    [SerializeField] private AudioSource _activationSource;
+    [SerializeField] private AudioClip _activationSound;
+    [SerializeField] private float _startPitch = 0.6f;
+    [SerializeField] private float _pitchStep = 0.12f;
+    [SerializeField] private float _maxPitch = 1.6f;
+
     private int _gauchos;
+    private float _currentPitch;
 
     private void Awake()
     {
+        _currentPitch = _startPitch;
         UpdateCount();
     }
 
@@ -35,6 +44,24 @@ public class UiGauchos : MonoBehaviour
             return;
 
         _slots[slot].PlayActivation(bonus, isMult ? _multColor : _pointsColor);
+        PlayActivationSound();
+    }
+
+    public void ResetActivationPitch()
+    {
+        _currentPitch = _startPitch;
+    }
+
+    private void PlayActivationSound()
+    {
+        if (_activationSource == null || _activationSound == null)
+            return;
+
+        _activationSource.Stop();
+        _activationSource.clip = _activationSound;
+        _activationSource.pitch = _currentPitch;
+        _activationSource.Play();
+        _currentPitch = Mathf.Min(_currentPitch + _pitchStep, _maxPitch);
     }
 
     private void AddGaucho(GauchoDataSO data)
