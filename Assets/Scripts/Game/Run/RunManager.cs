@@ -48,13 +48,25 @@ public class RunManager : MonoBehaviour
             inShop = inShop
         };
 
+        List<CardDataSO> savedCards = new();
         foreach (CardDataSO card in _deck.Cards)
         {
             if (card.wasBought)
-                data.boughtCards.Add(card.name);
-            else
-                data.deck.Add(card.name);
+                continue;
+            data.deck.Add(card.name);
+            savedCards.Add(card);
         }
+
+        foreach (CardDataSO card in _deck.Cards)
+        {
+            if (!card.wasBought)
+                continue;
+            data.boughtCards.Add(card.name);
+            savedCards.Add(card);
+        }
+
+        foreach (CardDataSO card in _deck.DrawPile)
+            data.drawPile.Add(savedCards.IndexOf(card));
 
         foreach (GauchoInstance gaucho in _gauchosManager.Gauchos)
             data.gauchos.Add(new SaveData.GauchoSave { id = gaucho.data.name, stack = gaucho.stack });
@@ -114,7 +126,15 @@ public class RunManager : MonoBehaviour
             cardOffers.Add(card);
         }
 
+        foreach (int index in data.drawPile)
+        {
+            if (index < 0 || index >= cards.Count)
+                return RejectSave($"carta del mazo fuera de rango '{index}'");
+        }
+
         _deck.SetCards(cards);
+        if (data.drawPile.Count > 0)
+            _deck.RestoreDrawPile(data.drawPile);
         for (int i = 0; i < gauchos.Count; i++)
             _gauchosManager.AddGaucho(gauchos[i], data.gauchos[i].stack);
 

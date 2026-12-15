@@ -10,6 +10,7 @@ public class Deck : MonoBehaviour
     private readonly List<CardDataSO> _discardPile = new();
 
     public IReadOnlyList<CardDataSO> Cards => _cards;
+    public IReadOnlyList<CardDataSO> DrawPile => _drawPile;
 
     private void Awake()
     {
@@ -25,6 +26,19 @@ public class Deck : MonoBehaviour
         _drawPile.Clear();
         _drawPile.AddRange(_cards);
         Shuffle(_drawPile);
+    }
+
+    public void RestoreDrawPile(List<int> drawOrder)
+    {
+        _drawPile.Clear();
+        _discardPile.Clear();
+        _discardPile.AddRange(_cards);
+
+        foreach (int index in drawOrder)
+        {
+            _drawPile.Add(_cards[index]);
+            _discardPile.Remove(_cards[index]);
+        }
     }
 
     public CardDataSO FindStartingCard(string id) => startingDeck.Find(card => card.name == id);
